@@ -1,4 +1,3 @@
-
 ---
 title: "Waterboy Prototype"
 description: "A 2D platformer prototype exploring responsive character movement, physics and state machine architecture in Unity."
