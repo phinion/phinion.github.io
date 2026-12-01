@@ -1,6 +1,7 @@
 ---
 title: "Dirtball Wars"
 description: "A 2D artillery-style game built using C++ and SDL, featuring projectile physics, gravity and a computer-controlled opponent."
+date: 2017-11-01
 category: "university"
 type: "game"
 youtubeUrl: "https://youtu.be/_uOkW79P-hc"

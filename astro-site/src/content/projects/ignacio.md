@@ -1,6 +1,7 @@
 ---
 title: "Ignacio"
 description: "A 2D platformer developed in Construct, featuring challenging levels, smooth screen transitions, combat mechanics and a boss fight with projectile parrying."
+date: 2017-10-01
 category: "university"
 type: "game"
 youtubeUrl: "https://youtu.be/k97Nx0AmN8o"

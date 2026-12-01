@@ -1,6 +1,7 @@
 ---
 title: "WinterTour 2D"
 description: "A winter-themed 2D platformer created in just three days, focusing on level design, player experience and game feel."
+date: 2023-01-01
 category: "personal"
 type: "game"
 youtubeUrl: "https://youtu.be/VKQIrB79Ass"

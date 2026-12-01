@@ -1,6 +1,7 @@
 ---
 title: "Ashborn"
 description: "A 3D action RPG developed in Unity, where I progressed from Unity Developer to Lead Programmer, working on gameplay architecture, combat systems and technical leadership."
+date: 2020-10-01
 category: "professional"
 type: "game"
 image: "/img/ashbornIMG.png"

@@ -1,6 +1,7 @@
 ---
 title: "Waterboy Prototype"
 description: "A 2D platformer prototype exploring responsive character movement, physics and state machine architecture in Unity."
+date: 2021-07-01
 category: "personal"
 type: "game"
 youtubeUrl: "https://youtu.be/mD5SAkQ9CAs"

@@ -1,6 +1,7 @@
 ---
 title: "The Tomb of Anubis"
 description: "A two-player tabletop board game combining Snakes and Ladders-style movement with strategic card battles, inspired by Yu-Gi-Oh! and Egyptian mythology."
+date: 2017-09-01
 category: "university"
 type: "game"
 youtubeUrl: "https://youtu.be/Ek9Dj50CA74"

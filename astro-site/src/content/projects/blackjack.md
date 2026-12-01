@@ -1,6 +1,7 @@
 ---
 title: "Blackjack"
 description: "A single-player, console-based Blackjack game developed in C++ as part of my first-year university programming module."
+date: 2017-10-10
 category: "university"
 type: "game"
 youtubeUrl: "https://youtu.be/a9eGyd9urGs"

@@ -1,6 +1,7 @@
 ---
 title: "3D Game Engine"
 description: "A custom 3D game engine built from scratch using C++ and OpenGL, featuring an entity-component architecture, textured 3D models and a free-moving camera."
+date: 2019-10-01
 category: "university"
 type: "software"
 youtubeUrl: "https://youtu.be/DOHc-LiPZdo"

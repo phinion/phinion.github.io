@@ -1,6 +1,7 @@
 ---
 title: "Mandelbrot Fractal"
 description: "Exploring 2D rendering, mathematical visualisations and fractal generation using C++ and SDL."
+date: 2018-01-01
 category: "university"
 type: "software"
 youtubeUrl: "https://youtu.be/aSrxNcYajv0"

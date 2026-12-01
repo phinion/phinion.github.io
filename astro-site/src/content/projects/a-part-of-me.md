@@ -1,6 +1,7 @@
 ---
 title: "A Part of Me"
 description: "Maintaining and modernising an existing Unity mobile game, focusing on iOS and Android compatibility, security and optimisation."
+date: 2026-03-01
 category: "professional"
 type: "game"
 image: "/img/APartofMe-webss.JPG"

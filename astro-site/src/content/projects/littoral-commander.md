@@ -1,6 +1,7 @@
 ---
 title: "Littoral Commander"
 description: "A professional digital board game project involving hex-based gameplay, networking, combat systems and ongoing live support."
+date: 2023-07-01
 category: "professional"
 type: "game"
 image: "/img/LittoralCommanderWebSS.JPG"

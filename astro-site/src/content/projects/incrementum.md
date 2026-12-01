@@ -1,6 +1,7 @@
 ---
 title: "Incrementum"
 description: "A 3D psychological thriller developed in Unity by a six-person university team, featuring exploration, environmental puzzles and first-person gameplay."
+date: 2019-07-01
 category: "university"
 type: "game"
 youtubeUrl: "https://youtu.be/MnPYQWexebo"

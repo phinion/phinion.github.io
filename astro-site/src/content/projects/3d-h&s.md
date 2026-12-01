@@ -1,6 +1,7 @@
 ---
 title: "3D H&S"
 description: "An ongoing 3D hack-and-slash prototype exploring character state machines, enemy targeting and timing-based combat combos in Unity."
+date: 2022-07-01
 category: "personal"
 type: "game"
 youtubeUrl: "https://youtu.be/WgM7Ayvc-zE"

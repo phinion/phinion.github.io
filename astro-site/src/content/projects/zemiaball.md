@@ -1,6 +1,7 @@
 ---
 title: "ZemiaBall"
 description: "A 3D platformer developed in Unity, inspired by Super Monkey Ball and Super Mario 64, featuring collectible coins, timed challenges and unconventional camera controls."
+date: 2019-05-01
 category: "university"
 type: "game"
 youtubeUrl: "https://youtu.be/SpCocheSk68"

@@ -1,6 +1,7 @@
 ---
 title: "Amazing Katamari Damacy Marketing Proposal"
 description: "A creative marketing proposal for Bandai Namco's Amazing Katamari Damacy, developed while leading a six-person university team."
+date: 2019-07-07
 category: "university"
 type: "other"
 youtubeUrl: "https://youtu.be/_t-IoOjHXrA"

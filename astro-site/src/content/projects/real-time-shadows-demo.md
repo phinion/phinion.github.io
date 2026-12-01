@@ -1,6 +1,7 @@
 ---
 title: "Real Time Shadows Demo"
 description: "Real-time omnidirectional shadow mapping with hard and soft shadows, developed using C++ and OpenGL."
+date: 2019-11-01
 category: "university"
 type: "software"
 youtubeUrl: "https://youtu.be/WKsjZeUeNe4"
