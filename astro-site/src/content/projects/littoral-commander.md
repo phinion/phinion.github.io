@@ -5,6 +5,7 @@ date: 2023-07-01
 category: "professional"
 type: "game"
 image: "/img/LittoralCommanderWebSS.JPG"
+featured: true
 
 technologies:
   - "Unity"

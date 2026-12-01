@@ -5,6 +5,7 @@ date: 2026-03-01
 category: "professional"
 type: "game"
 image: "/img/APartofMe-webss.JPG"
+featured: true
 
 technologies:
   - "Unity"

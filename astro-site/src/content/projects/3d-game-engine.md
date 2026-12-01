@@ -5,7 +5,6 @@ date: 2019-10-01
 category: "university"
 type: "software"
 youtubeUrl: "https://youtu.be/DOHc-LiPZdo"
-featured: true
 
 technologies:
   - C++

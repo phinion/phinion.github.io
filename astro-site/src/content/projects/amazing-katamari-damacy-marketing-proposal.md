@@ -5,7 +5,6 @@ date: 2019-07-07
 category: "university"
 type: "other"
 youtubeUrl: "https://youtu.be/_t-IoOjHXrA"
-featured: true
 
 technologies:
   - Adobe Premiere Pro
