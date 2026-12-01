@@ -6,9 +6,13 @@ import { getCollection } from "astro:content";
 
 const projects = await getCollection("projects");
 
-const sortedProjects = [...projects].sort((a, b) =>
-  a.data.title.localeCompare(b.data.title)
-);
+const sortedProjects = [...projects].sort((a, b) => {
+  const dateA = a.data.date?.getTime() ?? 0;
+  const dateB = b.data.date?.getTime() ?? 0;
+
+  return dateB - dateA ||
+    a.data.title.localeCompare(b.data.title);
+});
 
 const categories = [
   { value: "all", label: "All" },
@@ -69,6 +73,16 @@ const types = [
           </button>
         ))}
       </div>
+
+      <div class="sort-controls">
+        <label for="project-sort">Sort by</label>
+
+        <select id="project-sort">
+          <option value="date">Newest First</option>
+          <option value="title">Title (A–Z)</option>
+        </select>
+      </div>    
+
     </div>
 
     <!-- Project gallery -->
@@ -80,6 +94,8 @@ const types = [
           class="project-item"
           data-category={project.data.category}
           data-type={project.data.type}
+          data-title={project.data.title}
+          data-date={project.data.date?.getTime() ?? 0}
         >
           <ProjectCard
             title={project.data.title}
@@ -194,6 +210,36 @@ const types = [
     });
   });
 
+  const sortSelect =
+    document.querySelector<HTMLSelectElement>("#project-sort");
+
+  const projectGrid =
+    document.querySelector<HTMLElement>(".project-grid");
+
+  function sortProjects() {
+    if (!sortSelect || !projectGrid) return;
+
+    const sorted = [...projectItems].sort((a, b) => {
+      if (sortSelect.value === "title") {
+        return (a.dataset.title ?? "").localeCompare(
+          b.dataset.title ?? ""
+        );
+      }
+
+      const dateA = Number(a.dataset.date ?? 0);
+      const dateB = Number(b.dataset.date ?? 0);
+
+      return dateB - dateA ||
+        (a.dataset.title ?? "").localeCompare(
+          b.dataset.title ?? ""
+        );
+    });
+
+    sorted.forEach((item) => projectGrid.appendChild(item));
+  }
+
+  sortSelect?.addEventListener("change", sortProjects);
+
   updateProjects();
 </script>
 
@@ -274,4 +320,30 @@ const types = [
       transition: none;
     }
   }
+
+  .sort-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+  }
+
+  .sort-controls label {
+    font-weight: 600;
+  }
+
+  .sort-controls select {
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--color-border, #364252);
+    border-radius: 8px;
+    background: var(--color-surface, #1d2631);
+    color: var(--color-text, white);
+    cursor: pointer;
+  }
+
+  .sort-controls select:focus-visible {
+    outline: 2px solid var(--color-accent, #b8d47a);
+    outline-offset: 3px;
+  }
+
 </style>
