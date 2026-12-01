@@ -140,18 +140,6 @@ function formatDate(date: Date): string {
       )}
     </section>
 
-    {youtubeUrl && (
-      <div class="extra-links">
-        <a
-          href={youtubeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Watch on YouTube ↗
-        </a>
-      </div>
-    )}
-
     {relatedPosts.length > 0 && (
       <section class="related-posts">
 
@@ -349,14 +337,6 @@ function formatDate(date: Date): string {
     overflow-x: auto;
     padding: 1rem;
     border-radius: 8px;
-  }
-
-  .extra-links {
-    margin-top: 2rem;
-  }
-
-  .extra-links a {
-    color: var(--color-accent, #b8d47a);
   }
 
   .related-posts {
