@@ -81,18 +81,6 @@ const isExternalLink = link
       </a>
     )}
 
-    <!-- Direct YouTube link -->
-    {youtubeUrl && (
-      <a
-        href={youtubeUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="youtube-link"
-      >
-        Watch on YouTube ↗
-      </a>
-    )}
-
   </div>
 </article>
 
@@ -210,11 +198,6 @@ const isExternalLink = link
   .project-link {
     margin-top: auto;
     padding: 0.5rem 0;
-  }
-
-  .youtube-link {
-    color: #ff7878;
-    margin-top: 0.5rem;
   }
 
   /* Accessibility */
