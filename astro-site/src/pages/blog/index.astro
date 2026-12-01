@@ -23,12 +23,6 @@ const categories = [
   { value: "creative", label: "Creative" }
 ];
 
-const tags = [
-  ...new Set(
-    sortedPosts.flatMap((post) => post.data.tags)
-  )
-].sort((a, b) => a.localeCompare(b));
-
 function formatDate(date: Date): string {
   return date.toLocaleDateString("en-GB", {
     day: "numeric",
@@ -72,30 +66,6 @@ function formatDate(date: Date): string {
         ))}
       </div>
 
-      <h2>Tags</h2>
-
-      <div class="filter-group" id="blog-tags">
-
-        <button
-          type="button"
-          data-tag="all"
-          class="active"
-          aria-pressed="true"
-        >
-          All
-        </button>
-
-        {tags.map((tag) => (
-          <button
-            type="button"
-            data-tag={tag}
-            aria-pressed="false"
-          >
-            {tag}
-          </button>
-        ))}
-
-      </div>
     </div>
 
     <p id="blog-count" aria-live="polite">
@@ -175,15 +145,11 @@ function formatDate(date: Date): string {
   </section>
 </BaseLayout>
 
+
 <script>
   const categoryButtons =
     document.querySelectorAll<HTMLButtonElement>(
       "#blog-categories button"
-    );
-
-  const tagButtons =
-    document.querySelectorAll<HTMLButtonElement>(
-      "#blog-tags button"
     );
 
   const articles =
@@ -198,31 +164,18 @@ function formatDate(date: Date): string {
     document.querySelector<HTMLElement>("#blog-empty");
 
   let selectedCategory = "all";
-  let selectedTag = "all";
 
   function updateArticles() {
     let visibleCount = 0;
 
     articles.forEach((article) => {
-      const articleTags: string[] = JSON.parse(
-        article.dataset.tags ?? "[]"
-      );
-
       const matchesCategory =
         selectedCategory === "all" ||
         article.dataset.category === selectedCategory;
 
-      const matchesTag =
-        selectedTag === "all" ||
-        articleTags.some(
-          (tag) => tag.toLowerCase() === selectedTag.toLowerCase()
-        );
+      article.hidden = !matchesCategory;
 
-      const visible = matchesCategory && matchesTag;
-
-      article.hidden = !visible;
-
-      if (visible) {
+      if (matchesCategory) {
         visibleCount++;
       }
     });
@@ -238,49 +191,21 @@ function formatDate(date: Date): string {
     }
   }
 
-  function setActiveButton(
-    buttons: NodeListOf<HTMLButtonElement>,
-    selectedValue: string,
-    dataKey: "category" | "tag"
-  ) {
-    buttons.forEach((button) => {
-      const active =
-        button.dataset[dataKey] === selectedValue;
-
-      button.classList.toggle("active", active);
-
-      button.setAttribute(
-        "aria-pressed",
-        String(active)
-      );
-    });
-  }
-
   categoryButtons.forEach((button) => {
     button.addEventListener("click", () => {
       selectedCategory =
         button.dataset.category ?? "all";
 
-      setActiveButton(
-        categoryButtons,
-        selectedCategory,
-        "category"
-      );
+      categoryButtons.forEach((categoryButton) => {
+        const active =
+          categoryButton.dataset.category === selectedCategory;
 
-      updateArticles();
-    });
-  });
-
-  tagButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      selectedTag =
-        button.dataset.tag ?? "all";
-
-      setActiveButton(
-        tagButtons,
-        selectedTag,
-        "tag"
-      );
+        categoryButton.classList.toggle("active", active);
+        categoryButton.setAttribute(
+          "aria-pressed",
+          String(active)
+        );
+      });
 
       updateArticles();
     });
