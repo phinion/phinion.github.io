@@ -41,9 +41,9 @@ As I revisited the project over the following years, I decided to refactor the o
 
 This was one of my first proper attempts at implementing a state-driven character controller, separating different movement behaviours into their own states, such as:
 
-- **Grounded** – Handling movement while the character is on the ground.
-- **In Air** – Managing jumping, falling and airborne movement.
-- **Wall Interaction** – Supporting movement mechanics involving walls.
+- **Grounded:** Handling movement while the character is on the ground.
+- **In Air:** Managing jumping, falling and airborne movement.
+- **Wall Interaction:** Supporting movement mechanics involving walls.
 
 I followed tutorials by **Bardent** to help develop a more advanced controller, learning how to organise movement behaviours and transitions between different character states.
 
@@ -53,11 +53,11 @@ This gave me a much better understanding of how state machines could help manage
 
 As the controller evolved, I experimented with several movement mechanics commonly found in precision platformers:
 
-- **Wall Jumping** – Allowing the player to jump away from walls.
-- **Wall Climbing** – Introducing vertical movement along walls.
-- **Coyote Time** – Giving players a brief window to jump after leaving a platform.
-- **Variable Jump Height** – Allowing players to jump higher by holding the jump button for longer.
-- **Character Animations** – Integrating animations to reflect different movement behaviours.
+- **Wall Jumping:** Allowing the player to jump away from walls.
+- **Wall Climbing:** Introducing vertical movement along walls.
+- **Coyote Time:** Giving players a brief window to jump after leaving a platform.
+- **Variable Jump Height:** Allowing players to jump higher by holding the jump button for longer.
+- **Character Animations:** Integrating animations to reflect different movement behaviours.
 
 I particularly enjoyed learning about the small details that make platforming controls feel responsive.
 

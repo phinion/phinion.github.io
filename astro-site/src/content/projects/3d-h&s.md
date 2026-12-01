@@ -58,11 +58,11 @@ This allows attacks to be chained together, provided the current animation suppo
 
 So far, the prototype includes:
 
-- **3D Character Movement** – A player controller built around a character state machine.
-- **Third-Person Camera** – Camera behaviour developed using Cinemachine.
-- **Enemy Targeting** – The ability to target enemies during combat.
-- **Combo Attacks** – Several attack combinations that can be chained together.
-- **Timing-Based Transitions** – Different attack animations can be triggered depending on when the player provides their next input.
+- **3D Character Movement:** A player controller built around a character state machine.
+- **Third-Person Camera:** Camera behaviour developed using Cinemachine.
+- **Enemy Targeting:** The ability to target enemies during combat.
+- **Combo Attacks:** Several attack combinations that can be chained together.
+- **Timing-Based Transitions:** Different attack animations can be triggered depending on when the player provides their next input.
 
 One of the most satisfying challenges was figuring out how to organise the character's moveset and make different animations flow naturally into one another.
 

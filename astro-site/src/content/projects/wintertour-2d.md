@@ -41,11 +41,11 @@ The gameplay was inspired by classic platformers, with straightforward mechanics
 
 Some of the features I implemented included:
 
-- **Multiple Levels** – Creating environments for players to explore and progress through.
-- **Coin Collection** – Collectible coins accompanied by sound effects to make collecting them more satisfying.
-- **Enemy Interactions** – Allowing players to defeat enemies by jumping on their heads, similar to classic Mario games.
-- **Environmental Animation** – Adding movement to background elements, such as leaves, to make the world feel more alive.
-- **Music and Sound Effects** – Using copyright-free music and sound effects to complement the gameplay and atmosphere.
+- **Multiple Levels:** Creating environments for players to explore and progress through.
+- **Coin Collection:** Collectible coins accompanied by sound effects to make collecting them more satisfying.
+- **Enemy Interactions:** Allowing players to defeat enemies by jumping on their heads, similar to classic Mario games.
+- **Environmental Animation:** Adding movement to background elements, such as leaves, to make the world feel more alive.
+- **Music and Sound Effects:** Using copyright-free music and sound effects to complement the gameplay and atmosphere.
 
 I particularly enjoyed creating the levels and experimenting with small details that made the environments feel more interactive.
 

@@ -47,14 +47,14 @@ Littoral Commander was one of the largest projects I've worked on, giving me the
 
 Some of the areas I worked on included:
 
-- **Hex-Based Gameplay** - Developing gameplay functionality around a hexagonal map system.
-- **Pathfinding** - Implementing and maintaining movement and navigation functionality.
-- **Data-Driven Systems** - Loading and processing game data from JSON files.
-- **Save and Load Systems** - Working on functionality to preserve and restore game sessions.
-- **Multiplayer Networking** - Contributing to a client-authoritative multiplayer system where player actions are submitted to a server for persistence and synchronisation between clients.
-- **Card Game Systems** - Developing functionality for card-based gameplay mechanics.
-- **Unit Combat** - Implementing and maintaining combat-related gameplay features.
-- **UI/UX** - Building and improving interfaces and player interactions.
+- **Hex-Based Gameplay:** Developing gameplay functionality around a hexagonal map system.
+- **Pathfinding:** Implementing and maintaining movement and navigation functionality.
+- **Data-Driven Systems:** Loading and processing game data from JSON files.
+- **Save and Load Systems:** Working on functionality to preserve and restore game sessions.
+- **Multiplayer Networking:** Contributing to a client-authoritative multiplayer system where player actions are submitted to a server for persistence and synchronisation between clients.
+- **Card Game Systems:** Developing functionality for card-based gameplay mechanics.
+- **Unit Combat:** Implementing and maintaining combat-related gameplay features.
+- **UI/UX:** Building and improving interfaces and player interactions.
 
 Working across so many different systems helped me develop a much broader understanding of how the various parts of a large game fit together.
 

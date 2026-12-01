@@ -38,11 +38,11 @@ Maintaining an older mobile application presents challenges that aren't always i
 
 My work involved:
 
-- **Platform Compatibility** - Updating the application to meet current iOS and Android requirements.
-- **Security Maintenance** - Identifying and addressing security-related issues within the existing project.
-- **Optimisation** - Investigating and improving areas of mobile performance.
-- **Build and Deployment** - Building, deploying and testing the application on mobile devices.
-- **Testing and Debugging** - Identifying and resolving issues introduced by platform updates and changes to the project.
+- **Platform Compatibility:** Updating the application to meet current iOS and Android requirements.
+- **Security Maintenance:** Identifying and addressing security-related issues within the existing project.
+- **Optimisation:** Investigating and improving areas of mobile performance.
+- **Build and Deployment:** Building, deploying and testing the application on mobile devices.
+- **Testing and Debugging:** Identifying and resolving issues introduced by platform updates and changes to the project.
 
 The experience helped me become more comfortable navigating an older codebase, understanding its dependencies and making changes without disrupting existing functionality.
 

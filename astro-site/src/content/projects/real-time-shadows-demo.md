@@ -26,13 +26,13 @@ One of my favourite parts of this project was researching the different approach
 
 I explored a range of techniques, including:
 
-- **Shadow Mapping** – Rendering depth information from a light's perspective to determine which surfaces are in shadow.
-- **Variance Shadow Mapping** – Using statistical depth information to approximate softer shadow boundaries.
-- **Cascaded Shadow Mapping** – Improving shadow detail across different distances from the camera.
-- **Percentage-Closer Filtering (PCF)** – Sampling neighbouring shadow map values to soften shadow edges.
-- **Deep Shadow Maps** – Exploring shadow representations for more complex scenes and geometry.
-- **Geometry-Based Shadows** – Investigating techniques that use geometry to calculate shadow regions.
-- **Ray Tracing and Ray Marching** – Researching alternative approaches to calculating light visibility and shadows.
+- **Shadow Mapping:** Rendering depth information from a light's perspective to determine which surfaces are in shadow.
+- **Variance Shadow Mapping:** Using statistical depth information to approximate softer shadow boundaries.
+- **Cascaded Shadow Mapping:** Improving shadow detail across different distances from the camera.
+- **Percentage-Closer Filtering (PCF):** Sampling neighbouring shadow map values to soften shadow edges.
+- **Deep Shadow Maps:** Exploring shadow representations for more complex scenes and geometry.
+- **Geometry-Based Shadows:** Investigating techniques that use geometry to calculate shadow regions.
+- **Ray Tracing and Ray Marching:** Researching alternative approaches to calculating light visibility and shadows.
 
 After comparing the different methods, I decided to implement **omnidirectional shadow mapping using point lights**, alongside percentage-closer filtering to produce softer shadows.
 
