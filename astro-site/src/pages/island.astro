@@ -1,0 +1,77 @@
+---
+import Landscape from '../island/Landscape.astro';
+import Building from '../island/Building.astro';
+import { portfolio } from '../island/portfolio';
+import '../island/island.css';
+
+const content = await portfolio();
+const places = [
+  ['house',600,224,'#ef7050'],
+  ['arcade',300,353,'#bf88ed'],
+  ['studio',900,353,'#56b2ed'],
+  ['library',425,590,'#ffb837'],
+  ['laboratory',775,590,'#45c9af'],
+] as const;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Phinion Island | Yash Vishwanath</title>
+  <meta name="description" content="Explore game developer Yash Vishwanath’s projects, experiments and writing."/>
+</head>
+<body>
+  <main aria-label="Phinion Island">
+    <div id="world">
+      <Landscape/>
+      {places.map(([id,x,y,color]) =>
+        <button class="place" style={`left:${x}px;top:${y}px;--accent:${color}`} data-open={id} aria-label={id + ', ' + content[id].title}>
+          <Building id={id}/>
+          <span class="sign">{id}</span>
+        </button>
+      )}
+    </div>
+  </main>
+  <header>
+    <div class="identity panel">
+      <svg viewBox="0 0 40 40" width="48" aria-hidden="true">
+        <circle cx="20" cy="20" r="19" fill="#87ded4"/>
+        <path fill="#36304b" d="M6 29V13h3V8h6V5h13v3h5v5h2v15h-6v4h-4v5H15v-6h-4v-2Z"/>
+        <path fill="#efa96e" d="M10 19h4v-4h6v-3h4v3h5v5h3v5h-4v4h-4v3h-8v-3h-4v-4h-2Z"/>
+        <path stroke="#392e3d" stroke-width="2" fill="none" d="M11 19h8v6h-7v-6m7 2h3m0-2h8v6h-8Zm-4 9h5"/>
+        <path stroke="white" stroke-width="2" d="M14 21h2m8 0h2"/>
+      </svg>
+      <div><h1>Yash Vishwanath</h1>Game Developer</div>
+    </div>
+    <button class="panel quick" data-open="quick">
+      <svg width="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M3 5h1m5 0h12M3 12h1m5 0h12M3 19h1m5 0h12"/></svg>
+      Quick View
+    </button>
+  </header>
+  <div class="hint panel"><span>Drag to explore · Scroll to zoom</span><span>Drag to explore · Pinch to zoom</span></div>
+  <div class="controls panel">
+    <button id="out" aria-label="Zoom out">−</button>
+    <button id="reset" aria-label="Recenter map"><svg width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg></button>
+    <button id="in" aria-label="Zoom in">+</button>
+  </div>
+  <dialog aria-labelledby="heading">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <section id="quick" hidden>
+      <h2>Quick View</h2>
+      <nav>{['Home','About','Projects','Blog','Contact'].map(label =>
+        <a href={label==='Home'?'/':'/'+label.toLowerCase()+'/'}>{label}</a>)}</nav>
+    </section>
+    {places.map(([id]) => <section id={id} hidden>
+      <small>{id}</small>
+      <h2>{content[id].title}</h2>
+      {content[id].items.map(item => <a href={item.href}>
+        {item.title}<p>{item.description}</p>
+        {id==='house' && <strong>Full profile</strong>}
+      </a>)}
+      <button class="switch" data-open="quick">Quick View</button>
+    </section>)}
+  </dialog>
+  <script src="../island/camera.ts"></script>
+</body>
+</html>
