@@ -1,4 +1,4 @@
----
+﻿---
 const coast = 'M390 175 Q405 114 492 122 C505 69 681 51 735 114 Q824 102 845 164 C939 140 1029 202 1012 267 Q1106 301 1040 397 Q1087 480 982 511 Q980 611 877 615 C865 698 734 693 683 669 Q585 736 504 678 Q353 716 323 627 Q207 628 223 527 Q101 494 167 394 Q86 298 193 261 Q182 173 303 187 Q328 154 390 175Z';
 const paths = 'M600 201V361 M296 325C296 498 496 312 600 368C734 316 888 498 900 323 M421 558C431 675 613 542 600 365C594 536 751 683 775 553 M600 361V705';
 const groves = [
@@ -75,17 +75,6 @@ const range = (n:number) => Array.from({length:n},(_,i)=>i);
   <use href="#flowers" x="29" y="13"/>
  </g>)}
  {[[365,422],[273,480],[504,325],[660,430],[553,448],[841,436],[382,272],[655,587],[519,564],[827,268],[700,361],[737,425],[552,285],[463,405]].map(([x,y])=><use href="#flowers" x={x} y={y}/>)}
- <g transform="translate(600 373)" stroke="#6f6257" stroke-width="3">
-   <ellipse rx="68" ry="36" fill="#8d7248" opacity=".4"/>
-   <ellipse rx="59" ry="34" fill="#c6ad89"/>
-   <ellipse cy="-10" rx="59" ry="34" fill="#fff2ca"/>
-   <ellipse cy="-9" rx="49" ry="26" fill="#48cbd6"/>
-   <path d="M-14-7L-7-45H7L14-7Q0 1-14-7" fill="#ffedbe"/>
-   <ellipse cy="-42" rx="28" ry="14" fill="#ffeec5"/>
-   <ellipse cy="-45" rx="22" ry="9" fill="#4bcada"/>
-   <path d="M-19-39v22m11-21v15m24-16v24" stroke="#b6fcff" stroke-width="6"/>
-   <path class="spray" d="M0-47q-4-39-17-21M0-47q4-39 17-21M0-49v-34" stroke="white" fill="none" stroke-width="4"/>
- </g>
  {range(26).map(i=><g transform={`translate(${220+i*137%760} ${230+i*73%400})`}><circle class="mote" r="3.5" fill="#ffffbc" style={`animation-delay:-${i*.47}s`}/></g>)}
  {[[65,180],[1130,550],[1200,160],[110,670],[-170,410],[1410,390]].map(([x,y],i)=><g transform={`translate(${x} ${y}) scale(${i%2?.74:1})`}><use class="cloud" href="#cloud" style={`animation-delay:-${i*5}s`}/></g>)}
 </svg>

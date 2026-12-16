@@ -1,12 +1,16 @@
 ---
+import Arcade from '../island/Arcade.astro';
 import Landscape from '../island/Landscape.astro';
 import Building from '../island/Building.astro';
-import { portfolio } from '../island/portfolio';
+import Interior from '../island/Interior.astro';
+import Details from '../island/Details.astro';
+import { portfolio, titles } from '../island/portfolio';
 import '../island/island.css';
 
 const content = await portfolio();
 const places = [
-  ['house',600,224,'#ef7050'],
+  ['university',600,399,'#e05d56'],
+  ['house',600,210,'#ef7050'],
   ['arcade',300,353,'#bf88ed'],
   ['studio',900,353,'#56b2ed'],
   ['library',425,590,'#ffb837'],
@@ -22,17 +26,20 @@ const places = [
   <meta name="description" content="Explore game developer Yash Vishwanath’s projects, experiments and writing."/>
 </head>
 <body>
-  <main aria-label="Phinion Island">
+  <main data-scene="island" aria-label="Phinion Island">
     <div id="world">
       <Landscape/>
       {places.map(([id,x,y,color]) =>
-        <button class="place" style={`left:${x}px;top:${y}px;--accent:${color}`} data-open={id} aria-label={id + ', ' + content[id].title}>
+        <button class="place" style={`left:${x}px;top:${y}px;--accent:${color}`} data-open={id} aria-label={id + ', ' + titles[id]}>
           <Building id={id}/>
           <span class="sign">{id}</span>
         </button>
       )}
     </div>
   </main>
+  <Arcade projects={content.arcade}/>
+  {places.map(([id]) => id !== 'arcade' && <Interior room={id} entries={content[id]}/>)}
+  <Details projects={content.projects} posts={content.posts}/>
   <header>
     <div class="identity panel">
       <svg viewBox="0 0 40 40" width="48" aria-hidden="true">
@@ -55,23 +62,20 @@ const places = [
     <button id="reset" aria-label="Recenter map"><svg width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg></button>
     <button id="in" aria-label="Zoom in">+</button>
   </div>
-  <dialog aria-labelledby="heading">
+  <dialog id="panels" aria-labelledby="heading">
     <form method="dialog"><button aria-label="Close">×</button></form>
     <section id="quick" hidden>
       <h2>Quick View</h2>
       <nav>{['Home','About','Projects','Blog','Contact'].map(label =>
-        <a href={label==='Home'?'/':'/'+label.toLowerCase()+'/'}>{label}</a>)}</nav>
+        <a href={label==='Home'?'/':'/'+label.toLowerCase()+'/'}>{label}</a>)}
+        {places.map(([id]) => <button data-open={id}>{id[0].toUpperCase()+id.slice(1)} · {titles[id]}</button>)}
+        <button data-open="island">Return to island</button>
+      </nav>
     </section>
-    {places.map(([id]) => <section id={id} hidden>
-      <small>{id}</small>
-      <h2>{content[id].title}</h2>
-      {content[id].items.map(item => <a href={item.href}>
-        {item.title}<p>{item.description}</p>
-        {id==='house' && <strong>Full profile</strong>}
-      </a>)}
-      <button class="switch" data-open="quick">Quick View</button>
-    </section>)}
   </dialog>
-  <script src="../island/camera.ts"></script>
+  <script>
+    import '../island/camera';
+    import '../island/navigation';
+  </script>
 </body>
 </html>

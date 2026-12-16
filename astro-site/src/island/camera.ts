@@ -1,6 +1,5 @@
-const map = document.querySelector('main')!;
+﻿const map = document.querySelector('main')!;
 const world = document.getElementById('world')!;
-const dialog = document.querySelector('dialog')!;
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const pointers = new Map<number, PointerEvent>();
 // Give paths extra vertical space on portrait screens.
@@ -68,32 +67,27 @@ map.addEventListener('wheel', e => {
 document.getElementById('in')!.onclick = () => zoom(1.3);
 document.getElementById('out')!.onclick = () => zoom(1/1.3);
 document.getElementById('reset')!.onclick = reset;
-document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach(button => {
-  button.onclick = e => {
-    if (map.contains(button) && dragged && e.detail) return;
-    dialog.querySelectorAll('section').forEach(section => {
-      section.hidden = section.id !== button.dataset.open;
-      section.querySelector('h2')!.id = section.hidden ? '' : 'heading';
-    });
-    if (!dialog.open) dialog.showModal();
-    dialog.querySelector('button')!.focus();
-    dialog.scrollTop = 0;
-  };
-  if (map.contains(button)) button.onfocus = () => {
-    if (!tabbing) return;
-    const rect = button.getBoundingClientRect();
-    if (rect.left >= 0 && rect.right <= innerWidth &&
-        rect.top >= 80 && rect.bottom <= innerHeight-100) return;
-    x = (600-button.offsetLeft)*scale;
-    y = (480-button.offsetTop)*scale*stretch();
-    render(true);
-  };
+map.addEventListener('click', e => {
+  if (dragged && e.detail) e.stopPropagation();
 });
-dialog.onclick = e => {
-  const rect = dialog.getBoundingClientRect();
-  if (e.target === dialog && (e.clientX < rect.left || e.clientX > rect.right ||
-    e.clientY < rect.top || e.clientY > rect.bottom)) dialog.close();
-};
-window.addEventListener('resize',reset);
+map.addEventListener('focusin', e => {
+  if (!tabbing || !(e.target instanceof HTMLButtonElement)) return;
+  const button = e.target;
+  const rect = button.getBoundingClientRect();
+  if (rect.left >= 0 && rect.right <= innerWidth &&
+      rect.top >= 80 && rect.bottom <= innerHeight-100) return;
+  x = (600-button.offsetLeft)*scale;
+  y = (480-button.offsetTop)*scale*stretch();
+  render(true);
+});
+let previousFit = fit();
+window.addEventListener('resize', () => {
+  const ratio = fit()/previousFit;
+  scale *= ratio;
+  x *= ratio;
+  y *= ratio;
+  previousFit = fit();
+  render();
+});
 render();
 export {};

@@ -15,7 +15,14 @@ button {border:0;background:none;padding:0;display:grid;place-items:center}
 .sign:before {content:"";width:10px;height:10px;background:var(--accent);border:2px solid;border-radius:50%}
 .place:is(:hover,:focus-visible) .building {transform:translateY(-8px) scale(1.04)}
 .place:is(:hover,:focus-visible) .sign,.quick:hover,.controls button:hover,dialog a:hover {background:#ffdf72}
-header,.controls,.hint {position:fixed}
+header,.controls,.hint {position:fixed;z-index:3}
+[hidden] {display:none!important}
+body:has(main[hidden]) :is(.controls,.hint) {display:none}
+.place[data-open="university"] .building {width:201px}
+nav button {width:100%;border:2px solid;border-radius:14px;padding:13px;background:#ffebad;margin:9px 0}
+nav button:hover {background:#ffd764}
+dialog form {position:sticky;top:0;z-index:2}
+dialog form button {background:var(--paper);border:2px solid;border-radius:50%}
 header {inset:24px 26px auto;display:flex;justify-content:space-between;align-items:start;pointer-events:none}
 .identity,.quick,.controls {display:flex;align-items:center;gap:10px}
 .identity {padding:7px 21px 10px 10px;font-size:14px;color:#78584a}
@@ -31,8 +38,9 @@ dialog::backdrop {background:#18385287}
 form {float:right}
 h2 {margin:5px 0 20px;line-height:1.18}
 small {text-transform:uppercase;letter-spacing:2px;color:#91613c}
-dialog a {display:block;padding:15px 36px 15px 15px;position:relative;background:white;border:2px solid;border-radius:14px;text-decoration:none;margin:10px 0}
-dialog a:after {content:'\203a';position:absolute;right:14px;top:50%;transform:translateY(-55%);font-size:25px}
+#panels a {display:block;padding:15px 36px 15px 15px;position:relative;background:white;border:2px solid;border-radius:14px;text-decoration:none;margin:10px 0}
+#panels a:hover {background:#ffdf72}
+#panels a:after {content:'\203a';position:absolute;right:14px;top:50%;transform:translateY(-55%);font-size:25px}
 p {font-size:15px;font-weight:500;line-height:1.45;margin:6px 0}
 .switch {margin:16px auto 0;text-decoration:underline}
 .cloud {opacity:.82;animation:drift 21s ease-in-out infinite alternate}
