@@ -1,3 +1,5 @@
+import { moving, recenter } from './transitions';
+
 ﻿const map = document.querySelector('main')!;
 const world = document.getElementById('world')!;
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -21,13 +23,14 @@ function render(smooth = false) {
   world.style.setProperty('--label', String(Math.max(.68, Math.min(2.1,1/scale))));
 }
 
-function reset() {
+function reset(smooth = true) {
   x = y = 0;
   scale = fit();
-  render(true);
+  render(smooth);
 }
 
 function zoom(factor:number, cx=innerWidth/2, cy=innerHeight/2, smooth=true) {
+  if (moving()) return;
   const next = Math.max(fit()*.8, Math.min(fit()*3.8,scale*factor));
   x += (cx-innerWidth/2-x)*(1-next/scale);
   y += (cy-innerHeight/2-y)*(1-next/scale);
@@ -42,7 +45,7 @@ function gesture() {
 }
 
 map.onpointerdown = e => {
-  if ((e.target as Element).closest('.modes') || presenting || e.button || pointers.size>=2) return;
+  if (moving() || (e.target as Element).closest('.modes') || presenting || e.button || pointers.size>=2) return;
   dragged = pointers.size>0;
   pointers.set(e.pointerId,e);
   ((e.target as Element).closest('button') ?? map).setPointerCapture(e.pointerId);
@@ -67,12 +70,12 @@ map.addEventListener('wheel', e => {
 
 document.getElementById('in')!.onclick = () => zoom(1.3);
 document.getElementById('out')!.onclick = () => zoom(1/1.3);
-document.getElementById('reset')!.onclick = reset;
+document.getElementById('reset')!.onclick = () => { if (!moving()) reset(); };
 map.addEventListener('click', e => {
   if (dragged && e.detail && !(e.target as Element).closest('.modes')) e.stopPropagation();
 });
 map.addEventListener('focusin', e => {
-  if (presenting || !tabbing || !(e.target instanceof HTMLButtonElement)) return;
+  if (moving() || presenting || !tabbing || !(e.target instanceof HTMLButtonElement)) return;
   const button = e.target;
   if (!button.matches('.place')) return;
   const rect = button.getBoundingClientRect();
@@ -93,22 +96,15 @@ window.addEventListener('resize', () => {
 });
 render();
 
-let presenting = false;
-let saved = {scale,x,y,fit:fit()};
+let presenting = true;
 export function setPresentation(enabled:boolean) {
   if (presenting === enabled) return;
   presenting = enabled;
   pointers.clear();
   dragged = false;
-  if (enabled) {
-    saved = {scale,x,y,fit:fit()};
-    x = y = 0;
-    scale = fit();
-  } else {
-    const ratio = fit()/saved.fit;
-    x = saved.x*ratio;
-    y = saved.y*ratio;
-    scale = saved.scale*ratio;
-  }
-  render();
+}
+
+export function centerForPresentation(done:() => void) {
+  pointers.clear();
+  recenter(world,() => reset(false),done);
 }

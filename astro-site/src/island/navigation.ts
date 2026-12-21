@@ -1,5 +1,5 @@
 import { closePanels, showPhone, onPhoneBackdrop, showProject, onProjectClose } from './panels';
-import { setPresentation } from './camera';
+import { centerForPresentation, setPresentation } from './camera';
 import { bindGestures } from './gestures';
 import { enter, iris, slide, moving, settle } from './transitions';
 import { motion } from './motion';
@@ -85,7 +85,8 @@ function url(route:string) {
 modes.addEventListener('click', event => {
   const mode = (event.target as HTMLElement).dataset.mode;
   if (!mode || moving() || active !== island || presenting === (mode === 'presentation')) return;
-  applyMode(mode === 'presentation');
+  if (mode === 'presentation') centerForPresentation(() => applyMode(true));
+  else applyMode(false);
 });
 
 function showDetails(room:Room,key?:string) {

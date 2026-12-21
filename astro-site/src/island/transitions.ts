@@ -85,3 +85,18 @@ export function slide(from: HTMLElement, to: HTMLElement, direction: number, don
     ]);
   },done);
 }
+
+export function recenter(world:HTMLElement, reset:() => void, done:() => void) {
+  // Sample the rendered pose, including a wheel zoom still in progress.
+  const parts = [world,...world.querySelectorAll<HTMLElement>('.sign')];
+  const pose = () => parts.map(part => getComputedStyle(part).transform);
+  const from = pose();
+  reset();
+  const to = pose();
+  if (from[0] === to[0]) return done();
+  run(async play => {
+    await Promise.all(parts.map((part,i) => play(part,[
+      {transform:from[i]}, {transform:to[i]}
+    ],motion.recenter,motion.recenterEase)));
+  },done);
+}
