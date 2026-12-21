@@ -42,7 +42,7 @@ function gesture() {
 }
 
 map.onpointerdown = e => {
-  if (presenting || e.button || pointers.size>=2) return;
+  if ((e.target as Element).closest('.modes') || presenting || e.button || pointers.size>=2) return;
   dragged = pointers.size>0;
   pointers.set(e.pointerId,e);
   ((e.target as Element).closest('button') ?? map).setPointerCapture(e.pointerId);
@@ -69,11 +69,12 @@ document.getElementById('in')!.onclick = () => zoom(1.3);
 document.getElementById('out')!.onclick = () => zoom(1/1.3);
 document.getElementById('reset')!.onclick = reset;
 map.addEventListener('click', e => {
-  if (dragged && e.detail) e.stopPropagation();
+  if (dragged && e.detail && !(e.target as Element).closest('.modes')) e.stopPropagation();
 });
 map.addEventListener('focusin', e => {
   if (presenting || !tabbing || !(e.target instanceof HTMLButtonElement)) return;
   const button = e.target;
+  if (!button.matches('.place')) return;
   const rect = button.getBoundingClientRect();
   if (rect.left >= 0 && rect.right <= innerWidth &&
       rect.top >= 80 && rect.bottom <= innerHeight-100) return;

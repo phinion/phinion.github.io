@@ -1,5 +1,5 @@
 .modes {
-  position:fixed;
+  position:absolute;cursor:default;
   width:max-content;
   white-space:nowrap;
   z-index:5;
@@ -13,21 +13,24 @@
 .modes button {padding:0 15px;min-height:40px;border:2px solid transparent;border-radius:15px}
 .modes button:hover {background:#ffebad}
 .modes [aria-pressed=true] {background:#ffdb66;border-color:var(--ink);box-shadow:inset 0 -3px #efa447}
-body dialog:is(#panels,#details) {max-height:calc(100dvh - 120px);margin-block:auto;bottom:76px}
 body:has(dialog[open]) {overflow:hidden}
 .summary,.start,.tour :is(.controls,.hint,.more-notes,.paging) {display:none}
-.tour {scroll-snap-type:y proximity}
-.tour:has(dialog[open]) {overflow:hidden}
-.tour body {overflow:visible}
+html,body {height:100dvh;overflow:hidden}
+.tour {overscroll-behavior-y:none}
+.tour .chapter {
+  overflow:auto;
+  overscroll-behavior-y:contain;
+  overflow-x:hidden;
+}
+.tour:has(dialog[open]) .chapter {overflow:hidden}
 .start :is(button,a) {display:grid;align-items:center;min-height:40px;text-underline-offset:3px}
 .start button {border-right:2px solid #d5b584;padding-right:14px}
-.tour [data-optional]:not(.selected) {display:none}
 .stack {font-size:14px;color:#7c4732;margin-top:10px}
 .explore {display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .explore button,.summary .return {padding:10px 14px;border:2px solid;border-radius:14px;background:#ffebad;font-size:14px}
 .explore button:hover,.summary .return:hover {background:#ffdb66}
 .summary .return {margin-top:24px}
-.tour main,.tour .chapter {scroll-snap-align:start;position:relative;isolation:isolate}
+.tour main,.tour .chapter {position:fixed;inset:0;height:100dvh;isolation:isolate}
 .tour main {
   height:100dvh;
   background:radial-gradient(ellipse at center,#53dfd6,#37c6db 60%,#29aada);
@@ -46,9 +49,9 @@ body:has(dialog[open]) {overflow:hidden}
   white-space:nowrap;
 }
 .tour .chapter {
-  min-height:100svh;
+  min-height:100dvh;
   background:repeating-linear-gradient(90deg,#ffffff08 0 3px,transparent 3px 50px),#563448;
-  padding-bottom:calc(100px + env(safe-area-inset-bottom));
+  padding-bottom:calc(20px + env(safe-area-inset-bottom));
 }
 .tour .chapter:has(.room) {background-color:#302148}
 .tour .chapter:has(.laboratory) {background-color:#173448}
@@ -69,7 +72,21 @@ body:has(dialog[open]) {overflow:hidden}
 .tour .chapter .library .exhibits {overflow:visible}
 .tour .chapter .library .exhibit {flex-basis:calc(20 * var(--unit))}
 .tour .summary :is(button,a,summary) {scroll-margin-block:110px}
-.tour .in-rooms > .modes {top:16px;bottom:auto}
+.steps {display:none}
+.tour .in-rooms .steps {
+  display:flex;
+  position:absolute;
+  top:12px;
+  left:50%;
+  translate:-50% 0;
+  padding:2px 5px 5px;
+  pointer-events:auto;
+  font-size:14px;
+}
+.steps button {min-height:40px;padding:0 13px;border-radius:15px;white-space:nowrap}
+.steps button:hover,.steps button:focus-visible {background:#ffdf72}
+.steps button+button {border-left:2px solid #e0be82;border-radius:0 15px 15px 0}
+
 .tour .in-rooms header {
   background:linear-gradient(#26182e85,transparent);
   inset:0;
@@ -79,7 +96,8 @@ body:has(dialog[open]) {overflow:hidden}
 @media(max-width:860px) {
   .tour .in-rooms .identity {display:none}
   .tour .in-rooms header {justify-content:end;padding:10px}
-  .tour .in-rooms > .modes {left:10px;translate:none;top:10px}
+  .tour .in-rooms .steps {left:10px;translate:none;top:10px;font-size:13px}
+  .steps button {padding:0 9px}
 }
 @media(max-width:360px) {
   .tour .in-rooms .quick {font-size:0;gap:0}
@@ -127,15 +145,6 @@ body:has(dialog[open]) {overflow:hidden}
 .summary .tech {margin-top:16px;font-size:14px}
 .summary a {font-weight:800;text-underline-offset:3px}
 .offscreen *,.offscreen::before,.offscreen *::before {animation-play-state:paused!important}
-@media (prefers-reduced-motion:no-preference) {
-  @supports (animation-timeline:view()) {
-    .tour .summary {animation:arrive linear both;animation-timeline:view();animation-range:entry 0% entry 22%}
-    .tour main {view-timeline:--island}
-    .tour #world {animation:recede linear both;animation-timeline:--island;animation-range:exit 0% exit 100%}
-  }
-}
-@keyframes arrive {from {opacity:.5;translate:0 20px}}
-@keyframes recede {to {translate:0 16svh}}
 @media(max-aspect-ratio:6/5) {
   .tour .chapter [data-scene] {height:max(400px,56svh);--unit:min(1vw,.75svh);--size:min(29vw,15svh)}
   .tour .chapter :is(.plaque,.marquee) {top:26%;left:50%}
@@ -154,27 +163,14 @@ body:has(dialog[open]) {overflow:hidden}
   .modes button {padding-inline:10px}
   body .controls {bottom:82px}
   body .hint {bottom:150px}
-  body .more-notes {bottom:calc(76px + env(safe-area-inset-bottom))}
-  :root:not(.tour) .university .exhibits {bottom:calc(130px + env(safe-area-inset-bottom))}
-  :root:not(.tour) :is(.interior:not(.university) .exhibits,.machines) {
-    bottom:calc(78px + env(safe-area-inset-bottom));
-  }
   .tour .start {left:50%;translate:-50% 0;bottom:78px;font-size:13px}
 }
-@media(min-width:861px) {
-  body .more-notes {left:18%;transform:none}
-}
 @media(max-height:540px) {
-  :root:not(.tour) .university .exhibits {bottom:72px}
-  body .more-notes {bottom:18px;left:10px;transform:none}
   .tour .start {left:12px;translate:none;bottom:14px}
   .tour .start a {display:none}
   .tour .start button {border:0;padding:0}
   body .controls {bottom:14px;right:10px;transform:none}
   .tour .chapter :is(.plaque,.marquee) {font-size:22px;top:21%}
-}
-@media(prefers-reduced-motion:reduce) {
-  .tour {scroll-snap-type:none}
 }
 
 @media(min-width:861px) and (max-width:990px) {

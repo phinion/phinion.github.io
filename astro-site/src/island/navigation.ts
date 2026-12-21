@@ -1,169 +1,194 @@
-﻿import { closePanels, showPanel, showProject, onProjectClose } from './panels';
-
+import { closePanels, showPanel, showProject, onProjectClose } from './panels';
 import { setPresentation } from './camera';
+import { bindGestures } from './gestures';
+import { enter, iris, slide, moving, settle } from './transitions';
+import { motion } from './motion';
 
-// Scenes stay mounted so the map camera and room scroll positions survive navigation.
-const scenes = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]'));
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let active = 'island';
-let lastFocus: HTMLElement | null = null;
-
+// Keep one mounted copy of each environment. The chapter includes its summary.
+const rooms = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]'), scene => ({
+  id: scene.dataset.scene!,
+  scene,
+  page: scene.closest<HTMLElement>('.chapter') ?? scene,
+}));
+type Room = typeof rooms[number];
+const island = rooms[0];
+const findRoom = (name:string) => rooms.find(room => room.id === name);
 const modes = document.querySelector<HTMLElement>('.modes')!;
-const chapters = scenes.map(scene => scene.closest<HTMLElement>('.chapter') ?? scene);
-let presenting = false;
+const overlay = () => document.querySelector('dialog[open]');
+let active = island;
+let presenting = true;
+let lastFocus: HTMLElement | null = null;
 history.scrollRestoration = 'manual';
 
-function loadArt(scene:HTMLElement) {
-  scene.querySelectorAll<SVGImageElement>('image[data-src]').forEach(image => {
+function prepare(room:Room) {
+  room.scene.querySelectorAll<SVGImageElement>('image[data-src]').forEach(image => {
     image.setAttribute('href',image.dataset.src!);
     delete image.dataset.src;
   });
+  const images = Array.from(room.page.querySelectorAll<HTMLImageElement>('img'));
+  for (const image of images) image.loading = 'eager';
+  const ready = Promise.allSettled([
+    document.fonts.ready,
+    ...images.map(image => image.decode()),
+    ...Array.from(room.scene.querySelectorAll<SVGImageElement>('image[href]'),image => {
+      const asset = new Image();
+      asset.src = image.href.baseVal;
+      return asset.decode();
+    })
+  ]);
+  // A broken or stalled asset must never strand the visitor behind the cover.
+  return Promise.race([ready,new Promise(resolve => setTimeout(resolve,motion.assetTimeout))]);
 }
 
-const mapVisibility = new IntersectionObserver(([entry]) => {
-  document.body.classList.toggle('in-rooms',entry.intersectionRatio < .5);
-},{threshold:.5});
-mapVisibility.observe(scenes[0]);
+function display(room:Room, visible:boolean) {
+  room.page.hidden = !visible;
+  room.scene.hidden = !visible;
+  room.scene.classList.toggle('offscreen',!visible);
+}
 
-const visibility = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    entry.target.classList.toggle('offscreen', !entry.isIntersecting);
-    if (entry.isIntersecting) loadArt(entry.target as HTMLElement);
+const tour = rooms.filter(room => room === island || (room.page !== room.scene && !room.page.dataset.optional));
+function neighbour(direction:number) {
+  const index = active.page.dataset.optional ? tour.length : tour.indexOf(active);
+  return tour[index + direction];
+}
+
+function showOnly(room:Room) {
+  for (const item of rooms) display(item,item === room);
+  document.body.classList.toggle('in-rooms',room !== island);
+  if (presenting && room !== island) {
+    document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button => {
+      const direction = Number(button.dataset.step);
+      const target = neighbour(direction);
+      button.hidden = !target;
+      if (!target) return;
+      const label = target.id[0].toUpperCase() + target.id.slice(1);
+      button.textContent = direction < 0 ? '\u2191 ' + label : label + ' \u2193';
+      button.setAttribute('aria-label', (direction < 0 ? 'Previous section, ' : 'Next section, ') + label);
+    });
   }
-});
-scenes.forEach(scene => visibility.observe(scene));
-
-// Keep the core tour short. A selected side room follows the House.
-function chapterFor(room:string) {
-  const chapter = chapters[scenes.findIndex(scene => scene.dataset.scene === room)];
-  if (chapter.dataset.optional || room === 'island') {
-    for (const item of chapters) item.classList.toggle('selected',item === chapter);
-  }
-  return chapter;
 }
 
-function visibleRoom() {
-  const index = chapters.findIndex(chapter => chapter.getBoundingClientRect().bottom > innerHeight/2);
-  return scenes[index < 0 ? scenes.length-1 : index].dataset.scene!;
-}
-
-function changeMode(enabled:boolean) {
-  if (presenting === enabled) return;
+function applyMode(enabled:boolean) {
   presenting = enabled;
   setPresentation(enabled);
   document.documentElement.classList.toggle('tour',enabled);
   modes.querySelectorAll('button').forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset.mode === (enabled ? 'presentation' : 'interactive')));
+    button.setAttribute('aria-pressed',String(button.dataset.mode === (enabled ? 'presentation' : 'interactive')));
   });
-  for (const scene of scenes) {
-    scene.hidden = enabled ? scene.dataset.scene === 'university' : scene.dataset.scene !== active;
-  }
-  if (enabled) {
-    chapterFor(active).scrollIntoView({behavior:'instant'});
-  } else {
-    window.scrollTo({top:0,behavior:'instant'});
-    loadArt(scenes.find(scene => scene.dataset.scene === active)!);
-  }
+  showOnly(active);
 }
-
-modes.addEventListener('click', event => {
-  const mode = (event.target as HTMLElement).dataset.mode;
-  if (!mode || presenting === (mode === 'presentation')) return;
-  if (active === 'university') {
-    closePanels();
-    active = 'island';
-  }
-  const project = document.querySelector('#details[open]');
-  const route = project ? location.hash.slice(1) : presenting ? visibleRoom() : active;
-  active = route.split('/')[0];
-  changeMode(mode === 'presentation');
-  replaceRoute(route);
-  try { localStorage.setItem('island-mode',mode); } catch {}
-});
 
 function url(route:string) {
   return route === 'island' ? location.pathname + location.search : '#' + route;
 }
 
-function replaceRoute(route:string) {
-  if ((location.hash.slice(1) || 'island') !== route) history.replaceState(null,'',url(route));
+modes.addEventListener('click', event => {
+  const mode = (event.target as HTMLElement).dataset.mode;
+  if (!mode || moving() || active !== island || presenting === (mode === 'presentation')) return;
+  applyMode(mode === 'presentation');
+  try { localStorage.setItem('island-mode',mode); } catch {}
+});
+
+function showDetails(room:Room,key?:string) {
+  if (key && room.scene.querySelector(`[data-open="${CSS.escape(room.id+'/'+key)}"]`)) {
+    showProject(room.id,key);
+  }
 }
 
-let settle:number;
-window.addEventListener('scroll', () => {
-  if (!presenting) return;
-  clearTimeout(settle);
-  settle = window.setTimeout(() => {
-    if (!presenting || document.querySelector('dialog[open]')) return;
-    active = visibleRoom();
-    replaceRoute(active);
-  },160);
-},{passive:true});
+function focusRoom(room:Room) {
+  if (room === island && lastFocus && !lastFocus.closest('[hidden]')) {
+    lastFocus.focus({preventScroll:true});
+  } else {
+    room.page.tabIndex = -1;
+    room.page.focus({preventScroll:true});
+  }
+}
 
-function sync() {
+function sync(backwardStep = false) {
+  settle();
   const [name,key] = location.hash.slice(1).split('/');
-  const scene = scenes.find(s => s.dataset.scene === name) ?? scenes[0];
-  const changed = active !== scene.dataset.scene;
+  const next = findRoom(name) ?? island;
+  const previous = active;
   closePanels();
-  active = scene.dataset.scene!;
-  if (presenting && active === 'university') changeMode(false);
-  if (presenting) {
-    if (changed) {
-      chapterFor(active).scrollIntoView({behavior:'instant'});
-    }
-  } else if (changed) {
-    for (const el of scenes) el.hidden = el !== scene;
-    loadArt(scene);
-    if (!reduced.matches) scene.animate([
-      {opacity:0,transform:'scale(1.055)'}, {opacity:1,transform:'scale(1)'}
-    ], {duration:390,easing:'ease-out'});
-    if (active === 'island') lastFocus?.focus({preventScroll:true});
-    else scene.querySelector('button')?.focus({preventScroll:true});
-  }
-  if (key && scene.querySelector(`[data-open="${CSS.escape(active+'/'+key)}"]`)) {
-    showProject(active,key);
-  }
-}
+  if (next === previous) return showDetails(next,key);
 
-function navigate(route:string) {
-  if (presenting && route !== 'university' && !document.querySelector('#details[open]')) {
-    active = route.split('/')[0];
-    replaceRoute(active);
-    if (!route.includes('/')) {
-      closePanels();
-      chapterFor(route).scrollIntoView({
-        behavior:reduced.matches ? 'instant' : 'smooth'
-      });
-      return;
-    }
-  }
-  const current = location.hash.slice(1) || 'island';
-  if (current === route) return closePanels();
-  if (history.state?.parent === route) {
-    history.back();
+  const ready = prepare(next);
+  active = next;
+  const done = () => {
+    showOnly(next);
+    focusRoom(next);
+    showDetails(next,key);
+  };
+
+  if (!presenting || next.id === 'university') {
+    iris(ready,() => {
+      if (presenting) applyMode(false);
+      else showOnly(next);
+    },done);
     return;
   }
-  history.pushState({parent:current}, '', url(route));
-  sync();
+
+  // Both fixed scrollports are exactly one viewport tall. Translate them by
+  // the same distance, even when their content has very different heights.
+  display(next,true);
+  previous.page.inert = true;
+  next.page.inert = true;
+  next.page.scrollTop = backwardStep ? next.page.scrollHeight : 0;
+  const direction = rooms.indexOf(next) > rooms.indexOf(previous) ? 1 : -1;
+  slide(previous.page,next.page,direction,() => {
+    finishGesture();
+    previous.page.inert = false;
+    next.page.inert = false;
+    done();
+  });
 }
 
-document.addEventListener('click', event => {
+function navigate(route:string, backwardStep = false) {
+  const current = location.hash.slice(1) || 'island';
+  if (current === route) return closePanels();
+  if (presenting && route !== 'university' && !route.includes('/') && !current.includes('/')) {
+    history.replaceState(null,'',url(route));
+  } else if (history.state?.parent === route) {
+    history.back();
+    return;
+  } else {
+    history.pushState({parent:current},'',url(route));
+  }
+  sync(backwardStep);
+}
+
+const finishGesture = bindGestures(
+  () => presenting && !overlay() ? active.page : null,
+  direction => {
+    const next = neighbour(direction);
+    if (next) navigate(next.id,direction < 0);
+  }
+);
+
+document.querySelector('.steps')!.addEventListener('click', event => {
+  const direction = (event.target as HTMLElement).dataset.step;
+  if (!direction || moving()) return;
+  const next = neighbour(Number(direction));
+  if (next) navigate(next.id);
+});
+
+document.addEventListener('click',event => {
   const button = (event.target as Element).closest<HTMLElement>('[data-open]');
   const id = button?.dataset.open;
-  if (!id) return;
-  if (scenes.some(s => s.dataset.scene === id.split('/')[0])) {
-    if (active === 'island' && !presenting) lastFocus = button!.closest('main') ? button : document.querySelector('.quick');
-    navigate(id);
-  } else showPanel(id);
+  if (!id || moving()) return;
+  if (!findRoom(id.split('/')[0])) return showPanel(id);
+  if (active === island) lastFocus = button.closest('main') ? button : document.querySelector('.quick');
+  navigate(id);
 });
 
-onProjectClose(() => navigate(active));
-window.addEventListener('popstate', () => sync());
-window.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !document.querySelector('dialog[open]') && active !== 'island') navigate('island');
+onProjectClose(() => navigate(active.id));
+window.addEventListener('popstate',() => sync());
+window.addEventListener('keydown',event => {
+  if (event.key === 'Escape' && !overlay() && !moving() && active !== island) navigate('island');
 });
-let initial = 'presentation';
-try { initial = localStorage.getItem('island-mode') ?? initial; } catch {}
-changeMode(initial === 'presentation');
-sync();
 
+const [initial,key] = location.hash.slice(1).split('/');
+active = findRoom(initial) ?? island;
+try { presenting = localStorage.getItem('island-mode') !== 'interactive'; } catch {}
+applyMode(presenting && active.id !== 'university');
+enter(prepare(active),() => showDetails(active,key));
