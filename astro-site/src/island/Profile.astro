@@ -1,27 +1,55 @@
-<template id="profile-about">
+---
+import { contact } from './portfolio';
+const hobbies = ['Guitar','Dance','Yoga','Climbing','Board games','Game design'];
+const interests = 'Away from the keyboard, I play guitar, dance, climb and practise yoga. I also enjoy board games and exploring game design.';
+const jobs = [
+  {
+    years: '2023 – Present',
+    title: 'Game Engineer',
+    studio: 'Code Wizards',
+    description: 'I develop and support games from early prototyping through release and live support, working across gameplay, UI, physics, multiplayer, animation and audio. I’ve optimised Unity applications for Nintendo Switch, PlayStation 5 and mobile.'
+  },
+  {
+    years: '2020 – 2023',
+    title: 'Lead Programmer',
+    studio: 'Fireslug Studios',
+    description: 'I led a team of programmers developing a 3D action RPG in Unity. I worked on combat systems, planned milestones and coordinated development with other team leads.'
+  }
+];
+---
+<article id="profile-about">
   <small>House · About me</small>
-  <h2 id="game-title">Hey, I’m Yash!</h2>
-  <img class="portrait" src="/img/me-square.jpg" alt="Yash Vishwanath"/>
-  <p>I’m a Games Software Engineer. I specialise in Unity, C# and cross-platform development, and I enjoy building gameplay systems, solving technical problems and exploring new technologies.</p>
-  <p>Outside programming, I’m passionate about creative experiences, particularly music, dance and games.</p>
-  <h3>Get in touch</h3>
-  <p><a href="mailto:yashvishwanath@yahoo.com">Email</a> · <a href="https://github.com/phinion">GitHub</a> · <a href="https://www.linkedin.com/in/yash-vishwanath/">LinkedIn</a></p>
-</template>
-<template id="profile-career">
-  <small>House · Career & skills</small>
-  <h2 id="game-title">My journey</h2>
-  <h3>Game Engineer · Code Wizards</h3>
-  <p>July 2023 – Present · Reading, UK</p>
-  <p>I develop and support games from early prototyping through release and live support, working across gameplay, UI, physics, multiplayer, animation and audio. I’ve optimised Unity applications for Nintendo Switch, PlayStation 5 and mobile.</p>
-  <h3>Lead Programmer · Fireslug Studios</h3>
-  <p>November 2020 – July 2023 · Remote</p>
-  <p>I led a team of programmers developing a 3D action RPG in Unity. I worked on combat systems, planned milestones and coordinated development with other team leads.</p>
-  <div class="tech">{['Unity','C#','C++','Python','GLSL','Unreal','Go','Git','TeamCity','AWS','Azure','Docker'].map(skill=><span>{skill}</span>)}</div>
-  <a href="/files/Yash-Vishwanath-CV.pdf" download>Download my CV</a>
-</template>
+  <h2>Hey, I’m Yash!</h2>
+  <img class="portrait" loading="lazy" src="/img/me-square.jpg" alt="Yash Vishwanath"/>
+  <p>I’m a games software engineer. I love figuring out how a game should feel, from the timing of a combat combo to the way a character moves. I build most of my games in Unity with C#.</p>
+  <div id="profile-career">
+    <h2 class="career-title">Experience &amp; skills</h2>
+    <div class="jobs">
+      {jobs.map(job => (
+        <details>
+          <summary>
+            <span>{job.years}</span>
+            <strong>{job.title}</strong> &middot; {job.studio}
+          </summary>
+          <p>{job.description}</p>
+        </details>
+      ))}
+    </div>
+    <h3>Skills</h3>
+    <div class="tech">{['Unity','C#','C++','Python','GLSL','Unreal','Go','Git','TeamCity','AWS','Azure','Docker'].map(skill=><span>{skill}</span>)}</div>
+    <h3>IRL</h3>
+    <p>{interests}</p>
+    <div class="tech hobbies">{hobbies.map(hobby => <span>{hobby}</span>)}</div>
+    <div class="contact-row">
+      <h3>Get in touch</h3>
+      <a href={contact.cv} download>Download my CV &darr;</a>
+    </div>
+    <p><a href={contact.email}>Email</a> · <a href="https://github.com/phinion">GitHub</a> · <a href="https://www.linkedin.com/in/yash-vishwanath/">LinkedIn</a></p>
+  </div>
+</article>
 <template id="profile-interests">
   <small>House · Interests</small>
-  <h2 id="game-title">Away from the keyboard</h2>
-  <p>Music, guitar and dance are some of my favourite creative outlets. I also enjoy yoga, climbing, board games and exploring game design.</p>
-  <div class="tech">{['Guitar','Dance','Yoga','Climbing','Board games','Game design'].map(hobby=><span>{hobby}</span>)}</div>
+  <h2>Away from the keyboard</h2>
+  <p>{interests}</p>
+  <div class="tech hobbies">{hobbies.map(hobby => <span>{hobby}</span>)}</div>
 </template>

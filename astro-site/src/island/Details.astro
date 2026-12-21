@@ -1,7 +1,6 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import YouTubeEmbed from '../components/YouTubeEmbed.astro';
-import Profile from './Profile.astro';
 interface Props {
   projects: CollectionEntry<'projects'>[];
   posts: CollectionEntry<'blog'>[];
@@ -25,7 +24,7 @@ const games = await Promise.all(projects.map(async entry => {
   <form><button type="button" data-close aria-label="Close details">×</button></form>
   <article></article>
 </dialog>
-<Profile/>
+
 {games.map(({id,data,Content,media}) => <template id={'project-'+id}>
   <small>{data.category} project</small>
   <h2 id="game-title">{data.title}</h2>

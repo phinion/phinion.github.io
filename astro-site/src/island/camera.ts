@@ -42,7 +42,7 @@ function gesture() {
 }
 
 map.onpointerdown = e => {
-  if (e.button || pointers.size>=2) return;
+  if (presenting || e.button || pointers.size>=2) return;
   dragged = pointers.size>0;
   pointers.set(e.pointerId,e);
   ((e.target as Element).closest('button') ?? map).setPointerCapture(e.pointerId);
@@ -60,6 +60,7 @@ map.onpointermove = e => {
 };
 map.onpointerup = map.onpointercancel = (e:PointerEvent) => pointers.delete(e.pointerId);
 map.addEventListener('wheel', e => {
+  if (presenting) return;
   e.preventDefault();
   zoom(Math.exp(-clamp(e.deltaY*(e.deltaMode ? 16 : 1),150)*.002),e.clientX,e.clientY);
 },{passive:false});
@@ -71,7 +72,7 @@ map.addEventListener('click', e => {
   if (dragged && e.detail) e.stopPropagation();
 });
 map.addEventListener('focusin', e => {
-  if (!tabbing || !(e.target instanceof HTMLButtonElement)) return;
+  if (presenting || !tabbing || !(e.target instanceof HTMLButtonElement)) return;
   const button = e.target;
   const rect = button.getBoundingClientRect();
   if (rect.left >= 0 && rect.right <= innerWidth &&
@@ -90,4 +91,23 @@ window.addEventListener('resize', () => {
   render();
 });
 render();
-export {};
+
+let presenting = false;
+let saved = {scale,x,y,fit:fit()};
+export function setPresentation(enabled:boolean) {
+  if (presenting === enabled) return;
+  presenting = enabled;
+  pointers.clear();
+  dragged = false;
+  if (enabled) {
+    saved = {scale,x,y,fit:fit()};
+    x = y = 0;
+    scale = fit();
+  } else {
+    const ratio = fit()/saved.fit;
+    x = saved.x*ratio;
+    y = saved.y*ratio;
+    scale = saved.scale*ratio;
+  }
+  render();
+}

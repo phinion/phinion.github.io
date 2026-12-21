@@ -1,5 +1,10 @@
 import { getCollection } from 'astro:content';
 
+export const contact = {
+  cv: '/files/Yash-Vishwanath-CV.pdf',
+  email: 'mailto:yashvishwanath@yahoo.com'
+};
+
 export const titles = {
   house: 'About me',
   arcade: 'Personal projects',

@@ -1,12 +1,16 @@
 ---
+import Profile from '../island/Profile.astro';
 import Arcade from '../island/Arcade.astro';
 import Landscape from '../island/Landscape.astro';
 import Building from '../island/Building.astro';
 import Interior from '../island/Interior.astro';
 import Details from '../island/Details.astro';
-import { portfolio, titles } from '../island/portfolio';
+import { portfolio, titles, contact } from '../island/portfolio';
 import '../island/island.css';
+import '../island/tour.css';
 
+const optional = ['arcade','laboratory','university','library'] as const;
+const tour = ['studio','house',...optional] as const;
 const content = await portfolio();
 const places = [
   ['university',600,399,'#e05d56'],
@@ -26,6 +30,10 @@ const places = [
   <meta name="description" content="Explore game developer Yash Vishwanath’s projects, experiments and writing."/>
 </head>
 <body>
+  <div class="modes panel" role="group" aria-label="Navigation mode">
+    <button data-mode="presentation" aria-pressed="false">Presentation</button>
+    <button data-mode="interactive" aria-pressed="true">Interactive</button>
+  </div>
   <main data-scene="island" aria-label="Phinion Island">
     <div id="world">
       <Landscape/>
@@ -36,9 +44,39 @@ const places = [
         </button>
       )}
     </div>
+    <div class="start panel">
+      <button data-open={tour[0]}>Professional work &darr;</button>
+      <a href={contact.cv} download>CV</a>
+      <a href={contact.email}>Email</a>
+    </div>
   </main>
-  <Arcade projects={content.arcade}/>
-  {places.map(([id]) => id !== 'arcade' && <Interior room={id} entries={content[id]}/>)}
+  {tour.map(room => (
+    <div class="chapter" data-optional={optional.some(id => id === room) ? room : undefined}>
+      {room === 'arcade' ? <Arcade projects={content.arcade}/> :
+        <Interior room={room} entries={content[room]}/>}
+      <section class="summary panel" aria-label={titles[room]}>
+        {room === 'house' ? <>
+          <Profile/>
+          <h3>Explore more of the island</h3>
+          <div class="explore">
+            {optional.map(id => <button data-open={id}>{titles[id]} &rarr;</button>)}
+          </div>
+        </> : <>
+          <h2>{titles[room]}</h2>
+          <div class="entries">
+            {content[room].map(({id,data}) => (
+              <div>
+                <button data-open={room+'/'+id}>{data.title} <span aria-hidden="true">&rarr;</span></button>
+                <p>{data.description}</p>
+                {room === 'studio' && 'technologies' in data && <div class="stack">{data.technologies.join(' \u00b7 ')}</div>}
+              </div>
+            ))}
+          </div>
+        </>}
+        {room !== 'house' && room !== 'studio' && <button class="return" data-open="island">&uarr; Back to island</button>}
+      </section>
+    </div>
+  ))}
   <Details projects={content.projects} posts={content.posts}/>
   <header>
     <div class="identity panel">
@@ -49,7 +87,7 @@ const places = [
         <path stroke="#392e3d" stroke-width="2" fill="none" d="M11 19h8v6h-7v-6m7 2h3m0-2h8v6h-8Zm-4 9h5"/>
         <path stroke="white" stroke-width="2" d="M14 21h2m8 0h2"/>
       </svg>
-      <div><h1>Yash Vishwanath</h1>Game Developer</div>
+      <div><h1>Yash Vishwanath</h1>Games Software Engineer</div>
     </div>
     <button class="panel quick" data-open="quick">
       <svg width="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M3 5h1m5 0h12M3 12h1m5 0h12M3 19h1m5 0h12"/></svg>
@@ -74,7 +112,6 @@ const places = [
     </section>
   </dialog>
   <script>
-    import '../island/camera';
     import '../island/navigation';
   </script>
 </body>
