@@ -9,7 +9,7 @@ import { portfolio, titles, contact } from '../island/portfolio';
 import '../island/island.css';
 import '../island/tour.css';
 
-const optional = ['arcade','laboratory','university','library'] as const;
+const optional = ['arcade','laboratory','library'] as const;
 const tour = ['studio','house',...optional] as const;
 const content = await portfolio();
 const places = [
@@ -77,6 +77,7 @@ const places = [
       </section>
     </div>
   ))}
+  <Interior room="university" entries={content.university}/>
   <Details projects={content.projects} posts={content.posts}/>
   <header>
     <div class="identity panel">

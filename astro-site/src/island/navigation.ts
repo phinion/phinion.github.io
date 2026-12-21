@@ -55,7 +55,9 @@ function changeMode(enabled:boolean) {
   modes.querySelectorAll('button').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.mode === (enabled ? 'presentation' : 'interactive')));
   });
-  for (const scene of scenes) scene.hidden = !enabled && scene.dataset.scene !== active;
+  for (const scene of scenes) {
+    scene.hidden = enabled ? scene.dataset.scene === 'university' : scene.dataset.scene !== active;
+  }
   if (enabled) {
     chapterFor(active).scrollIntoView({behavior:'instant'});
   } else {
@@ -67,6 +69,10 @@ function changeMode(enabled:boolean) {
 modes.addEventListener('click', event => {
   const mode = (event.target as HTMLElement).dataset.mode;
   if (!mode || presenting === (mode === 'presentation')) return;
+  if (active === 'university') {
+    closePanels();
+    active = 'island';
+  }
   const project = document.querySelector('#details[open]');
   const route = project ? location.hash.slice(1) : presenting ? visibleRoom() : active;
   active = route.split('/')[0];
@@ -100,6 +106,7 @@ function sync() {
   const changed = active !== scene.dataset.scene;
   closePanels();
   active = scene.dataset.scene!;
+  if (presenting && active === 'university') changeMode(false);
   if (presenting) {
     if (changed) {
       chapterFor(active).scrollIntoView({behavior:'instant'});
@@ -119,7 +126,7 @@ function sync() {
 }
 
 function navigate(route:string) {
-  if (presenting && !document.querySelector('#details[open]')) {
+  if (presenting && route !== 'university' && !document.querySelector('#details[open]')) {
     active = route.split('/')[0];
     replaceRoute(active);
     if (!route.includes('/')) {
