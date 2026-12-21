@@ -55,8 +55,10 @@ html,body {height:100dvh;overflow:hidden}
 }
 .tour .chapter:has(.room) {background-color:#302148}
 .tour .chapter:has(.laboratory) {background-color:#173448}
+/* Size artwork and copy against the viewport, independent of room scrollbars. */
 .tour .chapter [data-scene] {
   position:relative;
+  width:100vw;
   height:max(460px,68svh);
   --unit:min(1vw,max(7px,1.02svh));
   --size:calc(20 * var(--unit));
@@ -76,31 +78,24 @@ html,body {height:100dvh;overflow:hidden}
 .tour .in-rooms .steps {
   display:flex;
   position:absolute;
-  top:12px;
+  top:0;
+  width:208px;
   left:50%;
   translate:-50% 0;
   padding:2px 5px 5px;
   pointer-events:auto;
   font-size:14px;
 }
-.steps button {min-height:40px;padding:0 13px;border-radius:15px;white-space:nowrap}
+.steps button {flex:1;min-height:40px;padding:0 5px;border-radius:15px;white-space:nowrap}
 .steps button:hover,.steps button:focus-visible {background:#ffdf72}
 .steps button+button {border-left:2px solid #e0be82;border-radius:0 15px 15px 0}
 
-.tour .in-rooms header {
-  background:linear-gradient(#26182e85,transparent);
-  inset:0;
-  bottom:auto;
-  padding:14px 20px 24px;
-}
 @media(max-width:860px) {
-  .tour .in-rooms .identity {display:none}
-  .tour .in-rooms header {justify-content:end;padding:10px}
-  .tour .in-rooms .steps {left:10px;translate:none;top:10px;font-size:13px}
-  .steps button {padding:0 9px}
+  .tour .in-rooms .steps {width:min(188px,calc(100% - 112px));font-size:13px}
 }
-@media(max-width:360px) {
-  .tour .in-rooms .quick {font-size:0;gap:0}
+@media(max-width:640px) {
+  .identity {width:50px;height:50px;justify-content:center;padding:0 0 4px;border-radius:17px}
+  .identity div {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 }
 .tour .chapter .university .exhibits {inset:34% 15% 10%;padding:1.5%;gap:12px}
 .tour .university .exhibit {font-size:clamp(11px,1.5svh,17px)}
@@ -109,8 +104,8 @@ html,body {height:100dvh;overflow:hidden}
   display:block;
   position:relative;
   z-index:2;
-  width:min(1080px,92%);
-  margin:-4svh auto 0;
+  width:min(1080px,92vw);
+  margin:-4svh max(4vw,50vw - 540px) 0;
   padding:clamp(20px,3vw,36px);
   overflow-wrap:anywhere;
 }

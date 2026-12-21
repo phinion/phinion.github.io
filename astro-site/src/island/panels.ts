@@ -1,31 +1,41 @@
-﻿const panels = document.querySelector<HTMLDialogElement>('#panels')!;
+﻿const phone = document.querySelector<HTMLDialogElement>('#phone')!;
 const details = document.querySelector<HTMLDialogElement>('#details')!;
 const slot = details.querySelector('article')!;
 
 export function closePanels() {
-  panels.close();
+  phone.close();
   details.close();
   // Removing the video frames also stops playback.
   slot.replaceChildren();
 }
 
-export function showPanel(id:string) {
-  panels.querySelectorAll('section').forEach(section => {
-    section.hidden = section.id !== id;
-    section.querySelector('h2')!.id = section.hidden ? '' : 'heading';
-  });
-  if (!panels.open) panels.showModal();
-  panels.querySelector('button')!.focus();
-  panels.scrollTop = 0;
+export function showPhone(room:string) {
+  for (const button of phone.querySelectorAll<HTMLButtonElement>('[data-open]')) {
+    if (button.dataset.open === room) button.setAttribute('aria-current','location');
+    else button.removeAttribute('aria-current');
+  }
+  phone.showModal();
 }
 
-for (const dialog of [panels,details]) {
-  dialog.onclick = event => {
-    const r = dialog.getBoundingClientRect();
-    if (event.target === dialog && (event.clientX < r.left || event.clientX > r.right ||
-        event.clientY < r.top || event.clientY > r.bottom)) dialog.requestClose();
+function clickedBackdrop(event:MouseEvent, dialog:HTMLDialogElement) {
+  if (event.target !== dialog) return false;
+  const r = dialog.getBoundingClientRect();
+  return event.clientX < r.left || event.clientX > r.right ||
+    event.clientY < r.top || event.clientY > r.bottom;
+}
+
+export function onPhoneBackdrop(returnToMap: () => void) {
+  phone.onclick = event => {
+    if (!clickedBackdrop(event,phone)) return;
+    phone.close();
+    returnToMap();
   };
 }
+
+details.onclick = event => {
+  if (clickedBackdrop(event,details)) details.requestClose();
+};
+
 export function showProject(room:string,key:string) {
   const kind = room === "library" ? "post" : room === "house" ? "profile" : "project";
   const template = document.getElementById(kind + '-' + key);

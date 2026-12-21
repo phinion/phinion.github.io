@@ -1,4 +1,4 @@
-import { closePanels, showPanel, showProject, onProjectClose } from './panels';
+import { closePanels, showPhone, onPhoneBackdrop, showProject, onProjectClose } from './panels';
 import { setPresentation } from './camera';
 import { bindGestures } from './gestures';
 import { enter, iris, slide, moving, settle } from './transitions';
@@ -104,13 +104,16 @@ function focusRoom(room:Room) {
   }
 }
 
-function sync(backwardStep = false) {
+type Intent = 'direct' | 'scroll-up' | 'phone';
+
+function sync(intent:Intent = 'direct') {
+  const fromPhone = intent === 'phone';
   settle();
   const [name,key] = location.hash.slice(1).split('/');
   const next = findRoom(name) ?? island;
   const previous = active;
   closePanels();
-  if (next === previous) return showDetails(next,key);
+  if (next === previous && !(presenting && fromPhone)) return showDetails(next,key);
 
   const ready = prepare(next);
   active = next;
@@ -120,7 +123,7 @@ function sync(backwardStep = false) {
     showDetails(next,key);
   };
 
-  if (!presenting || next.id === 'university') {
+  if (!presenting || fromPhone || next.id === 'university') {
     iris(ready,() => {
       if (presenting) applyMode(false);
       else showOnly(next);
@@ -133,7 +136,7 @@ function sync(backwardStep = false) {
   display(next,true);
   previous.page.inert = true;
   next.page.inert = true;
-  next.page.scrollTop = backwardStep ? next.page.scrollHeight : 0;
+  next.page.scrollTop = intent === 'scroll-up' ? next.page.scrollHeight : 0;
   const direction = rooms.indexOf(next) > rooms.indexOf(previous) ? 1 : -1;
   slide(previous.page,next.page,direction,() => {
     finishGesture();
@@ -143,8 +146,13 @@ function sync(backwardStep = false) {
   });
 }
 
-function navigate(route:string, backwardStep = false) {
+function navigate(route:string, intent:Intent = 'direct') {
   const current = location.hash.slice(1) || 'island';
+  if (intent === 'phone') {
+    // Select the new mode under the iris, without flashing the previous room.
+    if (current !== route) history.pushState({parent:current},'',url(route));
+    return sync(intent);
+  }
   if (current === route) return closePanels();
   if (presenting && route !== 'university' && !route.includes('/') && !current.includes('/')) {
     history.replaceState(null,'',url(route));
@@ -154,14 +162,14 @@ function navigate(route:string, backwardStep = false) {
   } else {
     history.pushState({parent:current},'',url(route));
   }
-  sync(backwardStep);
+  sync(intent);
 }
 
 const finishGesture = bindGestures(
   () => presenting && !overlay() ? active.page : null,
   direction => {
     const next = neighbour(direction);
-    if (next) navigate(next.id,direction < 0);
+    if (next) navigate(next.id,direction < 0 ? 'scroll-up' : 'direct');
   }
 );
 
@@ -176,11 +184,13 @@ document.addEventListener('click',event => {
   const button = (event.target as Element).closest<HTMLElement>('[data-open]');
   const id = button?.dataset.open;
   if (!id || moving()) return;
-  if (!findRoom(id.split('/')[0])) return showPanel(id);
+  if (id === 'quick') return showPhone(active.id);
+  if (!findRoom(id.split('/')[0])) return;
   if (active === island) lastFocus = button.closest('main') ? button : document.querySelector('.quick');
-  navigate(id);
+  navigate(id,button.closest('#phone') ? 'phone' : 'direct');
 });
 
+onPhoneBackdrop(() => navigate('island'));
 onProjectClose(() => navigate(active.id));
 window.addEventListener('popstate',() => sync());
 window.addEventListener('keydown',event => {
