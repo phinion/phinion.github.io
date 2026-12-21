@@ -26,20 +26,19 @@ const places = [
 const phonePlaces = [...tour,'university' as const].map(id => places.find(place => place[0] === id)!);
 ---
 <!doctype html>
-<html lang="en" style={`background:${motion.navy}`}>
+<html lang="en" class="tour" style={`--iris-color:${motion.navy}`}>
 <head>
   <meta charset="utf-8"/>
   <style is:inline>
+    html {background:var(--iris-color)}
+    html[data-enter] {background:white}
     html[data-enter] body {clip-path:circle(0% at center)}
   </style>
   <script is:inline>
     // Run before the first paint, including when the module is still downloading.
-    try {
-      if (!sessionStorage.getItem('island-entered') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.dataset.enter = '';
-        setTimeout(() => delete document.documentElement.dataset.enter, 8000);
-      }
-    } catch {}
+    document.documentElement.dataset.enter = '';
+    // Fail open if the navigation module cannot load.
+    setTimeout(() => delete document.documentElement.dataset.enter, 8000);
   </script>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>Phinion Island | Yash Vishwanath</title>
@@ -48,8 +47,8 @@ const phonePlaces = [...tour,'university' as const].map(id => places.find(place 
 <body>
   <main data-scene="island" aria-label="Phinion Island">
     <div class="modes panel" role="group" aria-label="Navigation mode">
-      <button data-mode="presentation" aria-pressed="false">Presentation</button>
-      <button data-mode="interactive" aria-pressed="true">Interactive</button>
+      <button data-mode="presentation" aria-pressed="true">Presentation</button>
+      <button data-mode="interactive" aria-pressed="false">Interactive</button>
     </div>
     <div id="world">
       <Landscape/>
@@ -67,7 +66,7 @@ const phonePlaces = [...tour,'university' as const].map(id => places.find(place 
     </div>
   </main>
   {tour.map(room => (
-    <div class="chapter" data-optional={isOptional(room) ? room : undefined}>
+    <div class="chapter" hidden data-optional={isOptional(room) ? room : undefined}>
       {room === 'arcade' ? <Arcade projects={content.arcade}/> :
         <Interior room={room} entries={content[room]}/>}
       <section class="summary panel" aria-label={titles[room]}>
@@ -150,6 +149,15 @@ const phonePlaces = [...tour,'university' as const].map(id => places.find(place 
       </nav>
     </div>
   </dialog>
+  <div class="arrival" aria-hidden="true">
+    {['left','right'].map(side => (
+      <div class="cloud-bank" data-side={side}>
+        {[0,1,2,3,4].map(() => (
+          <svg viewBox="-100 -100 232 124"><use href="#cloud"/></svg>
+        ))}
+      </div>
+    ))}
+  </div>
   <script>
     import '../island/navigation';
   </script>

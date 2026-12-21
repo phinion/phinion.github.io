@@ -41,11 +41,17 @@ function run(effect: (play: Play, current: () => boolean) => Promise<void>, done
 }
 
 export function enter(ready: Promise<unknown>, done: () => void) {
-  try { sessionStorage.setItem('island-entered','1'); } catch {}
   if (!root.hasAttribute('data-enter')) return done();
   run(async play => {
     await ready;
-    await play(document.body,[closed,open],motion.entrance,motion.revealEase);
+    const banks = document.querySelectorAll<HTMLElement>('.cloud-bank');
+    await Promise.all([
+      play(document.body,[closed,open],motion.entrance * .68,motion.revealEase),
+      ...Array.from(banks, bank => play(bank,[
+        {transform:'translate(0,0)'},
+        {transform:'translate(-80%, -9%)'}
+      ],motion.entrance,motion.cloudEase))
+    ]);
   }, () => {
     delete root.dataset.enter;
     done();

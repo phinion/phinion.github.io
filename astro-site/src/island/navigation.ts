@@ -86,7 +86,6 @@ modes.addEventListener('click', event => {
   const mode = (event.target as HTMLElement).dataset.mode;
   if (!mode || moving() || active !== island || presenting === (mode === 'presentation')) return;
   applyMode(mode === 'presentation');
-  try { localStorage.setItem('island-mode',mode); } catch {}
 });
 
 function showDetails(room:Room,key?:string) {
@@ -199,6 +198,6 @@ window.addEventListener('keydown',event => {
 
 const [initial,key] = location.hash.slice(1).split('/');
 active = findRoom(initial) ?? island;
-try { presenting = localStorage.getItem('island-mode') !== 'interactive'; } catch {}
-applyMode(presenting && active.id !== 'university');
+// University is the only room outside the presentation tour.
+applyMode(active.id !== 'university');
 enter(prepare(active),() => showDetails(active,key));

@@ -74,3 +74,24 @@ p {font-size:15px;font-weight:500;line-height:1.45;margin:6px 0}
 
 .hint {pointer-events:none}
 body:has(dialog[open]) main *,body:has(dialog[open]) main::before {animation-play-state:paused}
+
+/* The banks share the island's cloud drawing and only paint during the entrance. */
+.arrival {display:none}
+[data-enter] .arrival {display:block;position:fixed;inset:0;z-index:10;overflow:clip}
+.cloud-bank {position:absolute;inset:0}
+.cloud-bank[data-side="right"] {scale:-1 1;top:-9%;bottom:9%}
+.cloud-bank svg {
+  position:absolute;
+  width:47%;
+  translate:-50% -50%;
+  filter:drop-shadow(0 5px 0 #abecfa);
+}
+.cloud-bank svg:nth-child(1) {left:10%;top:7%;opacity:.86}
+.cloud-bank svg:nth-child(2) {left:32%;top:32%}
+.cloud-bank svg:nth-child(3) {left:12%;top:57%;opacity:.95}
+.cloud-bank svg:nth-child(4) {left:30%;top:80%;width:43%}
+.cloud-bank svg:nth-child(5) {left:6%;top:99%}
+@media(max-aspect-ratio:1/1) {
+  .cloud-bank svg {width:88%}
+  .cloud-bank svg:nth-child(4) {width:76%}
+}

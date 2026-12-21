@@ -2,7 +2,8 @@
 // Durations and quiet periods are in ms. Distances are CSS pixels.
 export const motion = {
   navy: '#101930',
-  entrance: 1000,
+  entrance: 1500,
+  cloudEase: 'cubic-bezier(.48,0,.6,1)',
   slide: 600,
   close: 400,
   open: 400,
