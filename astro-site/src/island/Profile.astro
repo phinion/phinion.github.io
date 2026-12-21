@@ -40,11 +40,11 @@ const jobs = [
     <h3>IRL</h3>
     <p>{interests}</p>
     <div class="tech hobbies">{hobbies.map(hobby => <span>{hobby}</span>)}</div>
-    <div class="contact-row">
-      <h3>Get in touch</h3>
+    <h3>Get in touch</h3>
+    <p class="contact-row">
+      <span><a href={contact.email}>Email</a> · <a href="https://github.com/phinion">GitHub</a> · <a href="https://www.linkedin.com/in/yash-vishwanath/">LinkedIn</a></span>
       <a href={contact.cv} download>Download my CV &darr;</a>
-    </div>
-    <p><a href={contact.email}>Email</a> · <a href="https://github.com/phinion">GitHub</a> · <a href="https://www.linkedin.com/in/yash-vishwanath/">LinkedIn</a></p>
+    </p>
   </div>
 </article>
 <template id="profile-interests">

@@ -9,8 +9,9 @@ import { portfolio, titles, contact } from '../island/portfolio';
 import '../island/island.css';
 import '../island/tour.css';
 
-const optional = ['arcade','laboratory','library'] as const;
-const tour = ['studio','house',...optional] as const;
+const optional = ['laboratory','library'] as const;
+const tour = ['studio','arcade','house',...optional] as const;
+const isOptional = (room: typeof tour[number]) => optional.some(id => id === room);
 const content = await portfolio();
 const places = [
   ['university',600,399,'#e05d56'],
@@ -51,7 +52,7 @@ const places = [
     </div>
   </main>
   {tour.map(room => (
-    <div class="chapter" data-optional={optional.some(id => id === room) ? room : undefined}>
+    <div class="chapter" data-optional={isOptional(room) ? room : undefined}>
       {room === 'arcade' ? <Arcade projects={content.arcade}/> :
         <Interior room={room} entries={content[room]}/>}
       <section class="summary panel" aria-label={titles[room]}>
@@ -73,7 +74,7 @@ const places = [
             ))}
           </div>
         </>}
-        {room !== 'house' && room !== 'studio' && <button class="return" data-open="island">&uarr; Back to island</button>}
+        {isOptional(room) && <button class="return" data-open="island">&uarr; Back to island</button>}
       </section>
     </div>
   ))}

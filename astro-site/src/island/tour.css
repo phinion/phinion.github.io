@@ -116,9 +116,8 @@ body:has(dialog[open]) {overflow:hidden}
   .jobs span {font-size:13px}
   .jobs strong::before {content:"";display:block;margin-top:4px}
 }
-.contact-row {display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin-top:18px}
-.contact-row a {font-size:14px;color:#873c2a;text-underline-offset:3px}
-:is(.summary,#details) .contact-row h3 {margin:0;font-size:17px}
+.contact-row {display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px}
+.contact-row a[download] {color:#873c2a;text-underline-offset:3px;white-space:nowrap}
 :is(.summary,#details) h3 + .tech {margin-top:8px;font-size:14px}
 .tech.hobbies span {background:#bdeedc}
 .summary article small {display:block;margin-bottom:6px}
