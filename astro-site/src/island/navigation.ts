@@ -131,16 +131,16 @@ function focusRoom(room:Room) {
   }
 }
 
-type Intent = 'direct' | 'scroll-up' | 'phone';
+type Intent = 'direct' | 'scroll-up' | 'interactive';
 
 function sync(intent:Intent = 'direct') {
-  const fromPhone = intent === 'phone';
+  const interactive = intent === 'interactive';
   settle();
   const [name,key] = location.hash.slice(1).split('/');
   const next = findRoom(name) ?? island;
   const previous = active;
   closePanels();
-  if (next === previous && !(presenting && fromPhone)) return showDetails(next,key);
+  if (next === previous && !(presenting && interactive)) return showDetails(next,key);
 
   const ready = prepare(next);
   active = next;
@@ -150,7 +150,7 @@ function sync(intent:Intent = 'direct') {
     showDetails(next,key);
   };
 
-  if (!presenting || fromPhone || next.id === 'university') {
+  if (!presenting || interactive || next.id === 'university') {
     iris(ready,() => {
       if (presenting) applyMode(false);
       else showOnly(next);
@@ -175,7 +175,7 @@ function sync(intent:Intent = 'direct') {
 
 function navigate(route:string, intent:Intent = 'direct') {
   const current = location.hash.slice(1) || 'island';
-  if (intent === 'phone') {
+  if (intent === 'interactive') {
     // Select the new mode under the iris, without flashing the previous room.
     if (current !== route) history.pushState({parent:current},'',url(route));
     return sync(intent);
@@ -215,7 +215,7 @@ document.addEventListener('click',event => {
   if (id === 'quick') return showPhone(active.id);
   if (!findRoom(id.split('/')[0])) return;
   if (active === island) lastFocus = button.closest('main') ? button : document.querySelector('.quick');
-  navigate(id,button.closest('#phone') ? 'phone' : 'direct');
+  navigate(id,button.closest('#phone, #board .place') ? 'interactive' : 'direct');
 });
 
 onPhoneBackdrop(() => navigate('island'));

@@ -19,11 +19,23 @@ main[data-welcome] .place {transform:var(--piece-pose)}
 main[data-welcome] :is(.sign,.cloud) {opacity:0}
 main[data-welcome],main[data-welcome]:active {touch-action:pan-y pinch-zoom;cursor:auto}
 main[data-welcome] #world {cursor:pointer}
-body:has(main:is([data-welcome],[data-flipping])) :is(.controls,.hint,.start),
+body:has(main:is([data-welcome],[data-flipping])) :is(.controls,.hint,.start,.modes,.quick,.identity span),
 main:is([data-welcome],[data-flipping]) .fold,
 main:not([data-welcome],[data-flipping]) .welcome,
 main:not([data-welcome]) .unfold,
 main[data-flipping] .unfold {display:none}
+
+body:has(main:is([data-welcome],[data-flipping])) .identity {
+  width:auto;
+  padding-inline:8px 14px;
+}
+body:has(main:is([data-welcome],[data-flipping])) .identity div {
+  position:static;
+  clip-path:none;
+  width:auto;
+  height:auto;
+  overflow:visible;
+}
 
 .welcome {
   position:absolute;
