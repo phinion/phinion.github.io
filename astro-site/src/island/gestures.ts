@@ -25,6 +25,14 @@ export function bindGestures(getPage: () => HTMLElement | null, step: (direction
   let consumed = false;
   let touch: {page:HTMLElement; x:number; y:number; top:boolean; bottom:boolean} | undefined;
 
+  // A click or keyboard action ends the previous wheel burst. Otherwise
+  // settling a keyboard flip can swallow the first scroll in the new mode.
+  function endWheelBurst() {
+    consumed = false;
+    last = -Infinity;
+  }
+  window.addEventListener('pointerdown', endWheelBurst);
+
   window.addEventListener('wheel', event => {
     const page = getPage();
     if (!page || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
@@ -90,6 +98,7 @@ export function bindGestures(getPage: () => HTMLElement | null, step: (direction
   },{passive:true});
 
   window.addEventListener('keydown', event => {
+    endWheelBurst();
     const page = getPage();
     if (!page || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey ||
         nested(event.target,page)) return;

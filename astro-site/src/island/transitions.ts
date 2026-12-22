@@ -100,3 +100,28 @@ export function recenter(world:HTMLElement, reset:() => void, done:() => void) {
     ],motion.recenter,motion.recenterEase)));
   },done);
 }
+
+export function flipIsland(map: HTMLElement, opening: boolean, done: () => void) {
+  const board = map.querySelector<HTMLElement>('#board')!;
+  const world = map.querySelector<HTMLElement>('#world')!;
+  const welcome = map.querySelector<HTMLElement>('.welcome')!;
+  const pieces = board.querySelectorAll<HTMLElement>('.place');
+  map.setAttribute('data-flipping','');
+  run(async play => {
+    function tilt(node:HTMLElement, folded:Keyframe, flat:Keyframe) {
+      return play(node,opening ? [folded,flat] : [flat,folded],motion.unfold,motion.unfoldEase);
+    }
+    await Promise.all([
+      tilt(welcome,{transform:'translateY(0)'},{transform:'translateY(-60dvh)'}),
+      tilt(world,{translate:'0 var(--lift)'},{translate:'0 0'}),
+      tilt(board,{transform:'var(--board-pose)'},{transform:'perspective(1750px) rotateX(0deg) scale(1)'}),
+      ...Array.from(pieces, piece => tilt(piece,
+        {transform:'var(--piece-pose)'},{transform:'translateY(0px) rotateX(0deg) scale(1)'})),
+      ...Array.from(board.querySelectorAll<HTMLElement>('.sign,.cloud'), node =>
+        tilt(node,{opacity:0},{opacity:node.matches('.cloud') ? .82 : 1}))
+    ]);
+  },() => {
+    map.removeAttribute('data-flipping');
+    done();
+  });
+}

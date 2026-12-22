@@ -1,7 +1,7 @@
 import { closePanels, showPhone, onPhoneBackdrop, showProject, onProjectClose } from './panels';
-import { centerForPresentation, setPresentation } from './camera';
+import { centerCamera, setPresentation } from './camera';
 import { bindGestures } from './gestures';
-import { enter, iris, slide, moving, settle } from './transitions';
+import { enter, flipIsland, iris, slide, moving, settle } from './transitions';
 import { motion } from './motion';
 
 // Keep one mounted copy of each environment. The chapter includes its summary.
@@ -46,6 +46,32 @@ function display(room:Room, visible:boolean) {
   room.scene.classList.toggle('offscreen',!visible);
 }
 
+const board = document.getElementById('board')!;
+const welcoming = () => island.scene.hasAttribute('data-welcome');
+
+function setWelcome(visible:boolean) {
+  island.scene.toggleAttribute('data-welcome',visible);
+  board.inert = visible;
+}
+
+function flip(opening:boolean) {
+  if (moving() || active !== island || welcoming() !== opening) return;
+  const animate = () => flipIsland(island.scene,opening,() => {
+    setWelcome(!opening);
+    finishGesture();
+    island.scene.tabIndex = -1;
+    island.scene.focus({preventScroll:true});
+  });
+  if (!opening && !presenting) centerCamera(animate);
+  else animate();
+}
+
+board.parentElement!.addEventListener('click',() => {
+  if (welcoming()) flip(true);
+});
+island.scene.querySelector('.unfold')!.addEventListener('click', () => flip(true));
+island.scene.querySelector('.fold')!.addEventListener('click', () => flip(false));
+
 const tour = rooms.filter(room => room === island || (room.page !== room.scene && !room.page.dataset.optional));
 function neighbour(direction:number) {
   const index = active.page.dataset.optional ? tour.length : tour.indexOf(active);
@@ -53,6 +79,7 @@ function neighbour(direction:number) {
 }
 
 function showOnly(room:Room) {
+  if (room !== island) setWelcome(false);
   for (const item of rooms) display(item,item === room);
   document.body.classList.toggle('in-rooms',room !== island);
   if (presenting && room !== island) {
@@ -85,7 +112,7 @@ function url(route:string) {
 modes.addEventListener('click', event => {
   const mode = (event.target as HTMLElement).dataset.mode;
   if (!mode || moving() || active !== island || presenting === (mode === 'presentation')) return;
-  if (mode === 'presentation') centerForPresentation(() => applyMode(true));
+  if (mode === 'presentation') centerCamera(() => applyMode(true));
   else applyMode(false);
 });
 
@@ -166,8 +193,9 @@ function navigate(route:string, intent:Intent = 'direct') {
 }
 
 const finishGesture = bindGestures(
-  () => presenting && !overlay() ? active.page : null,
+  () => (presenting || welcoming()) && !overlay() ? active.page : null,
   direction => {
+    if (active === island && (welcoming() || direction < 0)) return flip(direction > 0);
     const next = neighbour(direction);
     if (next) navigate(next.id,direction < 0 ? 'scroll-up' : 'direct');
   }
@@ -199,6 +227,7 @@ window.addEventListener('keydown',event => {
 
 const [initial,key] = location.hash.slice(1).split('/');
 active = findRoom(initial) ?? island;
+setWelcome(!initial);
 // University is the only room outside the presentation tour.
 applyMode(active.id !== 'university');
 enter(prepare(active),() => showDetails(active,key));

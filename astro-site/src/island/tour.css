@@ -23,8 +23,7 @@ html,body {height:100dvh;overflow:hidden}
   overflow-x:hidden;
 }
 .tour:has(dialog[open]) .chapter {overflow:hidden}
-.start :is(button,a) {display:grid;align-items:center;min-height:40px;text-underline-offset:3px}
-.start button {border-right:2px solid #d5b584;padding-right:14px}
+.start button {display:flex;align-items:center;gap:8px;min-height:40px}
 .stack {font-size:14px;color:#7c4732;margin-top:10px}
 .explore {display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .explore button,.summary .return {padding:10px 14px;border:2px solid;border-radius:14px;background:#ffebad;font-size:14px}
@@ -162,8 +161,6 @@ html,body {height:100dvh;overflow:hidden}
 }
 @media(max-height:540px) {
   .tour .start {left:12px;translate:none;bottom:14px}
-  .tour .start a {display:none}
-  .tour .start button {border:0;padding:0}
   body .controls {bottom:14px;right:10px;transform:none}
   .tour .chapter :is(.plaque,.marquee) {font-size:22px;top:21%}
 }

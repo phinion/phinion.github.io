@@ -9,6 +9,7 @@ const stretch = () => Math.min(1.42,Math.max(1,innerHeight/innerWidth));
 const fit = () => Math.min(innerWidth/1050, innerHeight/(905*stretch()));
 const clamp = (v:number, bound:number) => Math.min(bound, Math.max(-bound, v));
 let scale = fit(), x = 0, y = 0;
+const cameraEnabled = () => !presenting && !map.hasAttribute('data-welcome');
 let dragged = false;
 let tabbing = false;
 window.addEventListener('keydown', e => { tabbing = e.key === 'Tab' });
@@ -45,7 +46,7 @@ function gesture() {
 }
 
 map.onpointerdown = e => {
-  if (moving() || (e.target as Element).closest('.modes') || presenting || e.button || pointers.size>=2) return;
+  if (moving() || (e.target as Element).closest('.modes,.fold') || !cameraEnabled() || e.button || pointers.size>=2) return;
   dragged = pointers.size>0;
   pointers.set(e.pointerId,e);
   ((e.target as Element).closest('button') ?? map).setPointerCapture(e.pointerId);
@@ -63,7 +64,7 @@ map.onpointermove = e => {
 };
 map.onpointerup = map.onpointercancel = (e:PointerEvent) => pointers.delete(e.pointerId);
 map.addEventListener('wheel', e => {
-  if (presenting) return;
+  if (!cameraEnabled()) return;
   e.preventDefault();
   zoom(Math.exp(-clamp(e.deltaY*(e.deltaMode ? 16 : 1),150)*.002),e.clientX,e.clientY);
 },{passive:false});
@@ -72,10 +73,10 @@ document.getElementById('in')!.onclick = () => zoom(1.3);
 document.getElementById('out')!.onclick = () => zoom(1/1.3);
 document.getElementById('reset')!.onclick = () => { if (!moving()) reset(); };
 map.addEventListener('click', e => {
-  if (dragged && e.detail && !(e.target as Element).closest('.modes')) e.stopPropagation();
+  if (dragged && e.detail && !(e.target as Element).closest('.modes,.fold')) e.stopPropagation();
 });
 map.addEventListener('focusin', e => {
-  if (moving() || presenting || !tabbing || !(e.target instanceof HTMLButtonElement)) return;
+  if (moving() || !cameraEnabled() || !tabbing || !(e.target instanceof HTMLButtonElement)) return;
   const button = e.target;
   if (!button.matches('.place')) return;
   const rect = button.getBoundingClientRect();
@@ -104,7 +105,7 @@ export function setPresentation(enabled:boolean) {
   dragged = false;
 }
 
-export function centerForPresentation(done:() => void) {
+export function centerCamera(done:() => void) {
   pointers.clear();
   recenter(world,() => reset(false),done);
 }
