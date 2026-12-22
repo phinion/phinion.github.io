@@ -1,0 +1,64 @@
+/* Keep the close control outside the case. The glass scrolls on short screens. */
+#phone {
+  width:min(376px,calc(100vw - 36px));
+  max-height:none;
+  padding:9px;
+  overflow:visible;
+  border:4px solid #2b233b;
+  border-radius:44px;
+  background:#514361;
+  box-shadow:inset 0 3px #897695,0 5px #241c34,0 18px 0 -6px #19203233;
+}
+#phone::backdrop {background:#101930a8}
+#phone form {position:absolute;top:2px;left:calc(100% + 18px)}
+#phone form button {border:var(--edge);box-shadow:0 3px var(--ink);font-size:28px}
+#phone form button:hover {background:#ffdf72}
+.screen-glass {
+  border:3px solid #2b233b;
+  border-radius:34px;
+  max-height:calc(100dvh - 66px);
+  overflow:auto;
+  scrollbar-width:thin;
+  padding:0 14px;
+  background:radial-gradient(ellipse at 52% 30%,#8bf0d5,transparent 66%),
+    linear-gradient(#5ae1da,#42bce2);
+}
+.status {display:flex;align-items:center;justify-content:space-between;height:34px;padding:0 8px;position:relative}
+.status::before,.screen-glass::after {content:"";background:#30273f;border-radius:30px}
+.status::before {position:absolute;width:30%;height:15px;top:7px;left:35%}
+.screen-glass::after {display:block;width:32%;height:5px;margin:19px auto 10px}
+#phone-title {text-align:center;font-size:25px;font-weight:900;letter-spacing:-.8px;margin:3px 0 16px;text-shadow:0 2px #ffffff75}
+#phone nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 11px}
+#phone nav button {
+  border:var(--edge);
+  border-radius:20px;
+  background:linear-gradient(color-mix(in srgb,var(--accent) 28%,var(--paper)),var(--paper) 68%);
+  box-shadow:inset 0 3px #fff9, inset 0 -4px #efd29a,0 4px var(--ink);
+  padding:4px 2px 12px;
+  align-content:start;
+  transition:transform .15s;
+}
+#phone .building {position:static;scale:none;width:clamp(60px,10dvh,86px);height:auto}
+#phone strong {text-transform:capitalize;font-size:17px;line-height:1.3;font-weight:900;letter-spacing:-.4px}
+#phone nav span {font-size:12px;line-height:1.25;color:#725147}
+#phone nav button[aria-current],#phone nav button:is(:hover,:focus-visible) {background:#ffdf72}
+#phone nav button:is(:hover,:focus-visible) {transform:translateY(-2px)}
+#phone nav button:active {transform:translateY(2px)}
+@media(max-width:530px) {
+  #phone {margin-block:auto;top:54px}
+  #phone form {top:-61px;left:auto;right:0}
+  .screen-glass {max-height:calc(100dvh - 112px);padding-inline:10px}
+  #phone nav {gap:12px 8px}
+  #phone nav span {font-size:clamp(10px,3vw,12px)}
+}
+@media(max-height:710px) {
+  #phone .building {width:clamp(45px,8dvh,60px)}
+  #phone-title {margin:0 0 8px;font-size:20px}
+  .screen-glass::after {margin:13px auto 6px}
+}
+@media(max-height:520px) and (min-width:531px) {
+  #phone {width:min(534px,calc(100vw - 154px))}
+  #phone nav {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #phone .building {width:42px}
+  .status {height:24px}
+}

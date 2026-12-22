@@ -1,0 +1,80 @@
+---
+interface Props { title:string; id:string; index:number; artwork?:string }
+const {title,id,index,artwork} = Astro.props;
+const [light, paint, shadow] = [
+  ['#72fbff','#288ada','#304399'],
+  ['#ff9abd','#f34480','#972864'],
+  ['#ffe985','#ff933d','#b74150'],
+  ['#8dffd3','#24bbab','#285581']
+][index%4];
+---
+<button class="cabinet" data-open={'arcade/'+id} aria-label={'Open '+title}
+  style={`--light:${light};--paint:${paint};--shadow:${shadow}`}>
+  <svg viewBox="0 0 220 390" stroke="#150f2b" stroke-width="5" stroke-linejoin="round" aria-hidden="true">
+    <ellipse cx="110" cy="374" rx="108" ry="15" stroke="none" fill="#120e2d" opacity=".72"/>
+    <rect x="24" y="333" width="172" height="42" rx="6" fill="#292040"/>
+    <path fill={shadow} d="M11 61V24Q11 9 26 9H194Q209 9 209 24V61L196 179L214 227V252L199 278V358Q199 364 191 364H29Q21 364 21 358V278L6 252V227L24 179Z"/>
+    <path fill="#272142" d="M26 43H194L182 187H38Z"/>
+    <path stroke={light} d="M19 65L32 178M201 65L188 178M30 276V350H190V276" fill="none"/>
+    <rect x="11" y="8" width="198" height="62" rx="11" fill={paint}/>
+    <rect x="20" y="16" width="180" height="46" rx="7" fill="#241837" stroke={light} stroke-width="3"/>
+    <path d="M38 188L24 183L7 227H213L196 183L182 188Z" fill={paint}/>
+    <path d="M7 227H213V250H7Z" fill="#382c57"/>
+    <path d="M15 234H205" stroke={light} stroke-width="4"/>
+    <path d="M40 261H180V344H40Z" fill="#2a2044"/>
+    <path d="M43 268L85 303L43 293ZM177 268L135 303L177 293Z" fill={paint} stroke="none"/>
+    <path d="M43 302L79 315L43 316ZM177 302L141 315L177 316Z" fill={light} stroke="none"/>
+    <rect x="86" y="270" width="48" height="60" rx="6" fill="#504364"/>
+    {[99,121].map(x=><>
+      <rect x={x-7} y="279" width="14" height="23" rx="3" stroke-width="3" fill="#ff6545"/>
+      <path d={`M${x} 283v12`} stroke-width="3"/>
+      <circle cx={x} cy="315" r="5" stroke-width="2" fill="#24172d"/>
+    </>)}
+    <ellipse cx="60" cy="211" rx="19" ry="6" fill="#433550"/>
+    <path d="M60 211V184" stroke-width="9"/>
+    <circle cx="60" cy="185" r="13" fill="#ff4462"/>
+    <circle cx="56" cy="181" r="4" fill="#ffd7db" stroke="none"/>
+    {['#ff4671','#ffdd57','#51f8d2'].map((fill,i)=>
+      <ellipse cx={118+i*25} cy={211-i*4} rx="10" ry="7" fill={fill} stroke-width="4"/>)}
+  </svg>
+  <span class="game-name" style={`font-size:${title.length>18?6:8.5}cqw`}>{title}</span>
+  <span class="screen">
+    {artwork ? <img src={artwork} loading="lazy" alt=""/> :
+    <svg viewBox="0 0 150 100" aria-hidden="true">
+      {id==='wintertour-2d' ? <>
+        <path fill="#68bdf8" d="M0 0H150V100H0Z"/>
+        <path fill="#d7ffff" d="M0 80L50 15L70 40L100 8L150 66V100H0Z"/>
+        <path fill="#859cdb" d="M0 80L34 36L50 45L59 33L70 40L85 26L94 37L109 26L150 66V100H0Z"/>
+        {[10,29,116,137].map((x,i)=><path transform={`translate(${x} ${30+i%2*13})`} d="M0 0L-14 25H-8L-19 44H19L8 25H14Z" fill="#285789" stroke="#edffff" stroke-width="3"/>)}
+        <path fill="white" d="M0 72Q61 60 150 76V100H0Z"/>
+        <g fill="white" stroke="#323558" stroke-width="2">
+          <circle cx="74" cy="67" r="12"/><circle cx="74" cy="50" r="10"/>
+          <path d="M61 46L68 33H80L87 46Z" fill="#ff5154"/>
+          <path d="M64 57H85V63H64Z" fill="#ff5154"/>
+          <path d="M72 50v3m7-3v3"/>
+        </g>
+      </> : id==='3d-hs' ? <>
+        <path fill="#843b91" d="M0 0H150V100H0Z"/>
+        <circle cx="94" cy="37" r="31" fill="#ffbe88"/>
+        <path fill="#47275f" d="M0 74V38L17 12L34 61L53 43L101 64L130 30L150 57V100H0Z"/>
+        <path fill="#201935" d="M0 67L47 79L76 70L112 77L150 61V100H0Z"/>
+        <path d="M60 76L68 45L61 34L76 27L82 41L77 45L94 76L78 64L75 79Z" fill="#151332"/>
+        <path fill="#ff4675" d="M79 42Q55 40 30 57L53 55L42 65L78 48Z"/>
+        <path fill="#fffbd5" d="M76 62L121 22L91 58Z"/>
+      </> : id==='waterboy-prototype' ? <>
+        <path fill="#327ece" d="M0 0H150V100H0Z"/>
+        <path d="M0 58Q35 18 63 60T150 35V100H0Z" fill="#55dbc8"/>
+        <path d="M0 73H150V100H0Z" fill="#463780"/>
+        <path d="M0 73H150" stroke="#a1ff83" stroke-width="8"/>
+        <path d="M81 15Q41 44 60 62Q81 79 95 58Q102 46 81 15Z" stroke="#153868" stroke-width="4" fill="#48ffff"/>
+        <path d="M74 44v7m12-7v7" stroke="#252349" stroke-width="4"/>
+        {[23,121,138].map(x=><circle cx={x} cy="34" r="6" fill="#ffe550"/>)}
+      </> : <>
+        <rect width="150" height="100" fill={shadow}/>
+        <circle cx="75" cy="50" r="38" fill={paint}/>
+        <path d="M75 16L84 38L110 41L91 58L97 83L75 69L53 83L59 58L40 41L66 38Z" fill={light}/>
+      </>}
+      <path fill="white" opacity=".2" d="M0 0H50L0 62ZM58 0H68L0 84V72Z"/>
+    </svg>}
+  </span>
+</button>

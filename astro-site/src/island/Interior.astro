@@ -1,0 +1,58 @@
+---
+import Door from './Door.astro';
+import Backdrop from './Backdrop.astro';
+import Furniture from './Furniture.astro';
+import { titles, type Place } from './portfolio';
+import './interiors.css';
+
+interface Props {
+  room: Exclude<Place,'arcade'>;
+  entries: {id:string; data:{title:string; image?:string; date?:Date; type?:string}}[];
+}
+const { room,entries } = Astro.props;
+const palette = ['#e46553','#2fa7a7','#ab76ca','#dc9842','#5b8cce'];
+---
+<section data-scene={room} class:list={['interior',room]} aria-label={titles[room]} hidden>
+  <Backdrop room={room}/>
+  <h2 class="plaque"><span>{room}</span><small>{titles[room]}</small></h2>
+  <Door/>
+  <div class="exhibits">
+    {entries.map(({id,data},i) => (
+      <button class="exhibit" data-open={room+'/'+id} style={`--color:${palette[i%palette.length]}`} aria-label={data.title}>
+        {room==='university' ? <>
+          <span class="pin"></span>
+          <svg viewBox="0 0 64 44" width="54" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            {data.type==='software' ? <path d="M18 9L4 22L18 35M46 9L60 22L46 35M36 5L28 39"/> :
+             data.type==='game' ? <path d="M9 14Q12 3 24 8H40Q52 3 55 14L61 33Q61 45 43 31H21Q3 45 3 33ZM15 19h12m-6-6v12m18-4h1m6-6h1"/> :
+             <path d="M10 6H54V34H10ZM20 25l8-8 8 5 9-10M32 34v7"/>}
+          </svg>
+          <strong>{data.title}</strong>
+          <small>{data.type} · {data.date?.getUTCFullYear()}</small>
+        </> : room==='library' ? <>
+          <span class="cover"><span class="foil">✦</span><strong>{data.title}</strong><span class="byline">Yash Vishwanath</span></span>
+          <span class="bookstand"></span>
+        </> : <>
+          <Furniture room={room} id={id} image={data.image} index={i}/>
+          <strong class="tag">{data.title}</strong>
+        </>}
+      </button>
+    ))}
+  </div>
+  {room==='university' && <button class="more-notes" aria-label="Scroll through university projects">{entries.length} projects ↓</button>}
+</section>
+<script>
+  const board = document.querySelector<HTMLElement>('.university .exhibits')!;
+  const more = document.querySelector<HTMLButtonElement>('.more-notes')!;
+  function updateBoard() {
+    const remaining = board.scrollHeight - board.clientHeight - board.scrollTop;
+    more.hidden = board.scrollHeight <= board.clientHeight;
+    more.textContent = board.childElementCount + ' projects ' + (remaining < 2 ? '↑' : '↓');
+  }
+  new ResizeObserver(updateBoard).observe(board);
+  board.addEventListener('scroll',updateBoard);
+  more.onclick = () => {
+    const end = board.scrollTop + board.clientHeight >= board.scrollHeight - 2;
+    board.scrollTo({top:end ? 0 : board.scrollTop + board.clientHeight*.75,
+      behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  };
+</script>

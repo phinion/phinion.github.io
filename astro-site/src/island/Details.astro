@@ -1,0 +1,47 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import YouTubeEmbed from '../components/YouTubeEmbed.astro';
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+  posts: CollectionEntry<'blog'>[];
+}
+const {projects,posts} = Astro.props;
+const articles = await Promise.all(posts.map(async post => ({...post,...await render(post)})));
+const games = await Promise.all(projects.map(async entry => {
+  const { data, id } = entry;
+  const { Content } = await render(entry);
+  const media = [...data.media];
+  const { image, youtubeUrl } = data;
+  if (image && !media.some(m => m.kind === 'image' && m.src === image))
+    media.push({kind:'image', src:image, alt:data.title});
+  if (youtubeUrl && !media.some(m => m.kind === 'youtube' && m.url === youtubeUrl))
+    media.push({kind:'youtube', url:youtubeUrl});
+  return { data, id, Content, media };
+}));
+---
+
+<dialog id="details" aria-labelledby="game-title">
+  <form><button type="button" data-close aria-label="Close details">×</button></form>
+  <article></article>
+</dialog>
+
+{games.map(({id,data,Content,media}) => <template id={'project-'+id}>
+  <small>{data.category} project</small>
+  <h2 id="game-title">{data.title}</h2>
+  <div class="tech">{data.technologies.map(tech => <span>{tech}</span>)}</div>
+  <p>{data.description}</p>
+  {media.map(m => <figure>
+    {m.kind === 'youtube' ? <YouTubeEmbed url={m.url} title={data.title}/> :
+      <img loading="lazy" src={m.src} alt={m.alt}/>}
+    {m.caption && <figcaption>{m.caption}</figcaption>}
+  </figure>)}
+  {data.link && <a href={data.link} target="_blank" rel="noopener">Visit project ↗</a>}
+  <div class="writeup"><Content/></div>
+</template>)}
+
+{articles.map(({id,data,Content}) => <template id={'post-'+id}>
+  <small>Library · {data.pubDate.toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'UTC'})}</small>
+  <h2 id="game-title">{data.title}</h2>
+  {data.image && <img src={data.image} alt=""/>}
+  <div class="writeup"><Content/></div>
+</template>)}

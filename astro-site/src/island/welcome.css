@@ -1,0 +1,102 @@
+/* The camera owns #world's transform. The board and the pieces have their
+   own, opposing rotations around the base of each building. */
+main {
+  --tilt:66deg;
+  --lift:11dvh;
+  --board-pose:perspective(1750px) rotateX(var(--tilt)) scale(.96);
+}
+#board .place {
+  --piece-pose:translateY(var(--offset,0px)) rotateX(calc(-1 * var(--tilt))) scale(.77);
+}
+#board {position:absolute;inset:0}
+#board .place {transform-origin:50% 100%}
+#board [data-open=house] {--offset:-44px}
+#board [data-open=university] {--offset:58px}
+main:is([data-welcome],[data-flipping]) #board {transform-style:preserve-3d}
+main[data-welcome] #world {translate:0 var(--lift)}
+main[data-welcome] #board {transform:var(--board-pose)}
+main[data-welcome] .place {transform:var(--piece-pose)}
+main[data-welcome] :is(.sign,.cloud) {opacity:0}
+main[data-welcome],main[data-welcome]:active {touch-action:pan-y pinch-zoom;cursor:auto}
+main[data-welcome] #world {cursor:pointer}
+body:has(main:is([data-welcome],[data-flipping])) :is(.controls,.hint,.start,.modes,.quick,.identity span),
+main:is([data-welcome],[data-flipping]) .fold,
+main:not([data-welcome],[data-flipping]) .welcome,
+main:not([data-welcome]) .unfold,
+main[data-flipping] .unfold {display:none}
+
+body:has(main:is([data-welcome],[data-flipping])) .identity {
+  width:auto;
+  padding-inline:8px 14px;
+}
+body:has(main:is([data-welcome],[data-flipping])) .identity div {
+  position:static;
+  clip-path:none;
+  width:auto;
+  height:auto;
+  overflow:visible;
+}
+
+.welcome {
+  position:absolute;
+  top:25%;width:100%;
+  translate:0 -50%;
+  text-align:center;
+  pointer-events:none;
+}
+.welcome h2 {
+  position:relative;
+  z-index:1;
+  margin:0;
+  color:var(--paper);
+  font:1000 clamp(30px,min(6vw,8dvh),100px)/1.06 "Trebuchet MS",system-ui,sans-serif;
+  letter-spacing:-.055em;
+  paint-order:stroke fill;
+  -webkit-text-stroke:.105em var(--ink);
+  text-shadow:0 .085em var(--ink),0 .14em #17609355;
+}
+.welcome h2 span {
+  display:block;
+  width:max-content;
+  margin:0 auto .15em;
+  font-size:.72em;
+  color:#ffdf72;
+  rotate:-5deg;
+}
+.welcome br {display:none}
+.welcome svg {position:absolute;left:6%;top:18%;width:min(14vw,21dvh);opacity:.84}
+.welcome svg:last-child {left:auto;right:5%;top:64%;scale:.78}
+.unfold,.fold {position:absolute;left:50%;translate:-50% 0;z-index:2}
+.unfold {bottom:max(94px,10dvh);border-radius:50%;width:50px;height:50px;background:#ffdf72}
+.fold {top:14px;font-size:14px;padding:11px 16px 14px}
+.unfold:hover,.fold:hover {background:#ffedab}
+@media(max-aspect-ratio:1/1) {
+  main {--tilt:57deg;--lift:10dvh}
+  .welcome {top:26%}
+  .welcome h2 {font-size:min(11vw,7.1dvh)}
+  .welcome br {display:block}
+  .welcome svg {left:2%;top:5%;width:22vw}
+  .welcome svg:last-child {top:88%;right:1%}
+  .unfold {bottom:max(90px,13dvh)}
+}
+@media(max-height:820px), (orientation:portrait) {
+  .unfold {bottom:calc(84px + env(safe-area-inset-bottom));width:44px;height:44px}
+}
+@media(max-height:720px) and (orientation:landscape), (min-aspect-ratio:3/5) and (max-height:870px) and (orientation:portrait) {
+  .unfold {left:auto;right:14px;translate:none;bottom:16px}
+  .fold {top:10px;font-size:12px}
+}
+@media(max-aspect-ratio:3/5) and (max-height:670px) {
+  main {--tilt:61deg;--lift:8dvh}
+  .unfold {width:38px;height:38px;bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media(min-aspect-ratio:3/5) and (orientation:portrait) {
+  main {--tilt:61deg}
+  .welcome {top:24%}
+}
+@media(max-height:540px) and (orientation:landscape) {
+  .welcome {top:22%}
+  .welcome h2 {font-size:6.7dvh}
+  main {--lift:9dvh}
+  .welcome svg {display:none}
+}
