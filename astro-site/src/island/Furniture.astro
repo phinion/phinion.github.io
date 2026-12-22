@@ -1,73 +1,76 @@
 ---
 const {room,id,image,index} = Astro.props;
-const glow = ['#8affeb','#ffd879','#ff93e4'][index%3];
+const glow = ['var(--room-light)','var(--ochre-light)','var(--lime)'][index%3];
 ---
-<svg class="object" viewBox="0 0 260 286" stroke="#39283d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <ellipse cx="130" cy="266" rx="122" ry="15" fill="#2f142951" stroke="none"/>
+<svg class="object" viewBox="0 0 260 286" stroke="var(--ink-line)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <ellipse cx="130" cy="266" rx="122" ry="15" fill="#1f3a5051" stroke="none"/>
   {room==='laboratory' ? <>
-    <path d="M21 203H239V246Q231 277 130 277Q29 277 21 246Z" fill="#314160"/>
+    <path d="M21 203H239V246Q231 277 130 277Q29 277 21 246Z" fill="var(--room-shade)"/>
     <path d="M23 220C23 260 237 260 237 220" fill="none" stroke={glow} stroke-width="7"/>
-    <ellipse cx="130" cy="202" rx="110" ry="34" fill="#6e91b5"/>
-    <ellipse cx="130" cy="202" rx="85" ry="22" fill="#183450" stroke={glow}/>
+    <ellipse cx="130" cy="202" rx="110" ry="34" fill="var(--sage-shade)"/>
+    <ellipse cx="130" cy="202" rx="85" ry="22" fill="var(--room-deep)" stroke={glow}/>
     <path d="M61 202L33 26H227L199 202Z" fill={glow} opacity=".13" stroke="none"/>
     <g class="hologram" style={`color:${glow};animation-delay:-${index*.85}s`} stroke={glow}>
       {id==='mandelbrot-fractal' ? <>
         {Array.from({length:14},(_,i)=><g transform={`rotate(${i*25.714} 130 110)`}>
-          <circle cx="130" cy="58" r="13" fill="#24425f" stroke-width="3"/>
+          <circle cx="130" cy="58" r="13" fill="var(--room-shade)" stroke-width="3"/>
           <circle cx="130" cy="37" r="5" fill={glow} stroke="none"/>
         </g>)}
         <path d="M129 111c5 14 25-3 12-15c-25-24-57 20-23 43c42 29 79-35 40-59c-55-36-97 40-48 72" fill="none"/>
       </> : id==='real-time-shadows-demo' ? <>
-        <ellipse cx="127" cy="164" rx="70" ry="17" fill="#261d43" stroke-width="3"/>
-        <circle cx="148" cy="102" r="47" fill="#544163"/>
+        <ellipse cx="127" cy="164" rx="70" ry="17" fill="var(--room-deep)" stroke-width="3"/>
+        <circle cx="148" cy="102" r="47" fill="var(--room)"/>
         <path d="M118 137Q151 78 194 102A46 46 0 0 0 118 137" fill={glow}/>
         <path d="M64 80V48M48 64H80M53 53L75 75M53 75L75 53"/>
       </> : <>
-        <path d="M130 30L200 70V148L130 188L60 148V70Z" fill="#265576"/>
+        <path d="M130 30L200 70V148L130 188L60 148V70Z" fill="var(--room)"/>
         <path d="M61 70L130 110L200 70M130 110V188M60 148L130 107L200 148M130 30V108" fill="none"/>
         <path d="M60 109L130 149L200 109M95 50V168M165 50V168" stroke-dasharray="5 7" stroke-width="2" fill="none"/>
       </>}
     </g>
   </> : room==='studio'||id==='career' ? <>
-    <path d="M22 185H238V265H214V205H46V265H22Z" fill="#804958"/>
-    <path d="M24 150H236L256 190H4Z" fill="#e9a260"/>
-    <rect x="4" y="188" width="252" height="17" rx="5" fill="#b96b4a"/>
-    <path d="M113 118H147V152L169 158H91L113 152Z" fill="#626388"/>
-    <rect x="13" y="14" width="234" height="128" rx="11" fill="#413e5d"/>
-    <rect x="24" y="25" width="212" height="102" rx="4" fill="#18223d" stroke="#1b1934"/>
+    <path d="M22 185H238V265H214V205H46V265H22Z" fill="var(--timber-shade)"/>
+    <path d="M24 150H236L256 190H4Z" fill="var(--timber-light)"/>
+    <path d="M40 160h54m84 14h52M34 180h40" stroke="var(--timber)" stroke-width="2"/>
+    <rect x="4" y="188" width="252" height="17" rx="5" fill="var(--timber)"/>
+    <path d="M8 200H252" stroke="var(--timber-shade)" stroke-width="4"/>
+    <path d="M113 118H147V152L169 158H91L113 152Z" fill="var(--room)"/>
+    <rect x="13" y="14" width="234" height="128" rx="11" fill="var(--room-shade)"/>
+    <path d="M20 22Q22 19 28 19H200" stroke="var(--room-light)" stroke-width="3" fill="none"/>
+    <rect x="24" y="25" width="212" height="102" rx="4" fill="var(--room-deep)" stroke="var(--room-deep)"/>
     {image ? <image data-src={image} x="26" y="27" width="208" height="98" preserveAspectRatio="xMidYMid meet"/> :
-      <g stroke="#8ff0de"><path d="M105 53L76 76L105 99M154 53L183 76L154 99M139 46L120 105" stroke-width="10" fill="none"/></g>}
-    <circle class="spark" cx="226" cy="135" r="3" fill="#80ffd4" stroke="none"/>
-    <path d="M76 165H172L182 181H66Z" fill="#7a7494" stroke-width="3"/>
-    <path d="M79 171H170" stroke="#e6baf2" stroke-width="3" stroke-dasharray="4 5"/>
-    <ellipse cx="204" cy="172" rx="10" ry="8" fill="#c3c8f9" stroke-width="3"/>
+      <g stroke="var(--room-light)"><path d="M105 53L76 76L105 99M154 53L183 76L154 99M139 46L120 105" stroke-width="10" fill="none"/></g>}
+    <circle class="spark" cx="226" cy="135" r="3" fill="var(--room-light)" stroke="none"/>
+    <path d="M76 165H172L182 181H66Z" fill="var(--room)" stroke-width="3"/>
+    <path d="M79 171H170" stroke="var(--room-light)" stroke-width="3" stroke-dasharray="4 5"/>
+    <ellipse cx="204" cy="172" rx="10" ry="8" fill="var(--room-light)" stroke-width="3"/>
     <path d="M26 145Q5 141 14 157Q20 166 31 162" fill="none"/>
     <path d="M24 138H53L50 170H28Z" fill="var(--color)" stroke-width="4"/>
-    <path class="steam" d="M35 131q-6-8 0-17m10 15q-5-9 1-16" stroke-width="3" stroke="#fff8d2" fill="none"/>
+    <path class="steam" d="M35 131q-6-8 0-17m10 15q-5-9 1-16" stroke-width="3" stroke="var(--paper-light)" fill="none"/>
   </> : id==='about' ? <>
-    <path d="M48 225V265H68L77 230M211 225V265H191L182 230" fill="#935040"/>
-    <rect x="29" y="59" width="202" height="170" rx="47" fill="#bd514b"/>
-    <rect x="45" y="72" width="170" height="132" rx="32" fill="#f67a5e"/>
-    <rect x="41" y="182" width="178" height="59" rx="15" fill="#dc5647"/>
-    <rect x="40" y="161" width="179" height="50" rx="18" fill="#ff9974"/>
-    {[10,197].map(x=><rect x={x} y="133" width="53" height="106" rx="23" fill="#ff8763"/>)}
+    <path d="M48 225V265H68L77 230M211 225V265H191L182 230" fill="var(--house-shade)"/>
+    <rect x="29" y="59" width="202" height="170" rx="47" fill="var(--house-shade)"/>
+    <rect x="45" y="72" width="170" height="132" rx="32" fill="var(--terracotta)"/>
+    <rect x="41" y="182" width="178" height="59" rx="15" fill="var(--terracotta)"/>
+    <rect x="40" y="161" width="179" height="50" rx="18" fill="var(--terracotta-light)"/>
+    {[10,197].map(x=><rect x={x} y="133" width="53" height="106" rx="23" fill="var(--terracotta-light)"/>)}
     <g class="nap" stroke-width="4">
-      <ellipse cx="145" cy="149" rx="47" ry="27" fill="#f8b84d"/>
-      <path d="M82 133L83 109L103 122L124 118L142 107V150Q112 194 82 153Z" fill="#ffce70"/>
+      <ellipse cx="145" cy="149" rx="47" ry="27" fill="var(--ochre)"/>
+      <path d="M82 133L83 109L103 122L124 118L142 107V150Q112 194 82 153Z" fill="var(--ochre-light)"/>
       <path d="M94 145q6 6 12 0m12 0q6 6 12 0" fill="none"/>
-      <path d="M185 150q9 24-38 20" fill="none" stroke="#b5683e" stroke-width="9"/>
+      <path d="M185 150q9 24-38 20" fill="none" stroke="var(--terracotta)" stroke-width="9"/>
     </g>
-    <text class="steam" x="157" y="101" font-size="21" stroke="none" fill="white">z Z</text>
+    <text class="steam" x="157" y="101" font-size="21" stroke="none" fill="var(--paper-light)">z Z</text>
   </> : <>
     <g transform="rotate(16 130 150)">
-      <path d="M130 123C63 118 104 168 80 179C24 213 74 274 130 264C186 274 236 213 180 179C156 168 197 118 130 123Z" fill="#ed883e"/>
-      <path d="M130 133C79 129 117 171 89 186C41 212 90 257 130 253C170 257 219 212 171 186C143 171 181 129 130 133Z" fill="#ffd476" stroke="#ce6c33"/>
-      <circle cx="130" cy="173" r="23" fill="#542f36"/>
-      <path d="M119 147V43H141V147ZM104 219H156" fill="#935348" stroke-width="8"/>
-      <rect x="111" y="9" width="38" height="46" rx="9" fill="#b46744"/>
+      <path d="M130 123C63 118 104 168 80 179C24 213 74 274 130 264C186 274 236 213 180 179C156 168 197 118 130 123Z" fill="var(--terracotta-light)"/>
+      <path d="M130 133C79 129 117 171 89 186C41 212 90 257 130 253C170 257 219 212 171 186C143 171 181 129 130 133Z" fill="var(--ochre-light)" stroke="var(--terracotta)"/>
+      <circle cx="130" cy="173" r="23" fill="var(--house-deep)"/>
+      <path d="M119 147V43H141V147ZM104 219H156" fill="var(--house-shade)" stroke-width="8"/>
+      <rect x="111" y="9" width="38" height="46" rx="9" fill="var(--terracotta)"/>
       {[17,31,45].map(y=><path d={`M103 ${y}h8m38 0h8`}/>)}
-      <path d="M124 32V219M130 32V219M136 32V219" stroke="#ffedbb" stroke-width="2"/>
+      <path d="M124 32V219M130 32V219M136 32V219" stroke="var(--paper-light)" stroke-width="2"/>
     </g>
-    <text class="steam" x="40" y="110" font-size="46" fill="#713859" stroke="none">♫</text>
+    <text class="steam" x="40" y="110" font-size="46" fill="var(--house-deep)" stroke="none">♫</text>
   </>}
 </svg>

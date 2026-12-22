@@ -14,8 +14,10 @@ Paths below are relative to [astro-site/src](../../astro-site/src/).
 | --- | --- |
 | Conventional site | `layouts/BaseLayout.astro` uses `Navbar`, `Footer` and `/css/style.css`. The pages include home, about, contact, project and blog indexes and their respective `[id].astro` detail routes. |
 | Island page | [pages/island.astro](../../astro-site/src/pages/island.astro) owns its HTML document, place coordinates, chapter order, optional stops, summaries, welcome, phone and controls. |
-| Map | `island/Landscape.astro` and `Building.astro` render illustrated scenery and destinations. CSS positions buttons on a 1200 × 820 world. `camera.ts` controls map transforms. |
-| Rooms | `Interior.astro` uses `Backdrop`, `Furniture` and `Door`. `Arcade.astro` uses `Decor`, `Cabinet` and `Door`. `Profile.astro` contains the island biography and career details. |
+| Map | `island/Landscape.astro` and `Building.astro` render illustrated scenery and destinations. `island/artwork.js` draws all scenery and buildings at build time. Still scenery is served as `/island-ground/wide.svg` or `tall.svg`; waterfalls, clouds, creature and boat are separate animated layers. The world is 1600 × 1060, or 1000 × 1620 in windows that are taller than wide. `camera.ts` controls map transforms. |
+| Map data | On `island-art-rework`, `island/places.ts` holds both layouts: landmark coordinates, falls, clouds and walking routes. Keep each route on its drawn path when moving either. `Walker.astro` draws and moves the figure. `components/MiniIsland.astro` shows `/island-map.svg`, the same artwork as one picture, on the homepage. |
+| Palette | `styles/palette.css` is imported by both the island and `BaseLayout.astro`. `/css/style.css` maps it to page roles. `interiors.css` and `arcade.css` map each place's family to room tokens such as `--room`, `--wall`, `--floor` and `--glow`. |
+| Rooms | `Interior.astro` uses `Backdrop`, `Furniture` and `Door`. `rooms.js` draws the walls, floors and plants at build time using the room tokens. `Arcade.astro` uses `Decor`, `Cabinet` and `Door`. `Profile.astro` contains the island biography and career details. |
 | Island styles | `island.css`, `welcome.css`, `tour.css`, `phone.css`, `interiors.css` and `arcade.css` cover the map, modes and interiors. Inline SVG and component styles also contain colour choices. |
 | Static files | [public/img](../../astro-site/public/img/) contains portraits, project images and logos. The CV is `public/files/Yash-Vishwanath-CV.pdf`. Preserve exact filename case, including `.JPG`. |
 

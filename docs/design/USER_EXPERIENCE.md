@@ -2,7 +2,7 @@
 
 ## Implemented entry points
 
-The main navigation at `/` links to Home, Projects, Blog, About and Contact. Projects has category and type filters. Contact includes the CV. The island has its own page at `/island/` and is absent from that navigation bar.
+The main navigation at `/` links to Home, Projects, Blog, About and Contact. Projects has category and type filters. Contact includes the CV. The island has its own page at `/island/`. On `island-art-rework` it is linked from the navigation bar and from an illustrated map on the homepage.
 
 ### Presentation
 
@@ -31,7 +31,7 @@ These names and roles describe the reviewed branch. Future names, purposes and l
 | Laboratory | Three software projects also listed in University | Make technical diagrams and explanations easy to inspect. |
 | Library | Two published development posts | Connect a project to its development story. |
 
-**Optional Park** — A quiet recreational space could include a waterfall, table tennis and other physical activities. A small character representing Yash could move between objects and respond to clicks by doing yoga, pull-ups, dancing or playing table tennis. The existing header portrait is a static icon. No Park or controllable character is implemented.
+**Optional Park** — A quiet recreational space could include a waterfall, table tennis and other physical activities. A small character representing Yash could move between objects and respond to clicks by doing yoga, pull-ups, dancing or playing table tennis. On `island-art-rework` a small figure of Yash walks the stepping stones to the place being pointed at or focused, strolls when idle and waves when clicked. It is decorative and stays seated with reduced motion. No Park is implemented on this branch. A pixel-art prototype exists on `experiment/waterfall-park`.
 
 ## Goals for future reviews
 

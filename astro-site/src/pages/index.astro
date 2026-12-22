@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import MiniIsland from "../components/MiniIsland.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import { getCollection } from "astro:content";
 
@@ -45,6 +46,7 @@ function formatDate(date: Date): string {
 
   <section class="hero">
     <div class="container hero-content">
+     <div>
 
       <p class="eyebrow">
         GAMES SOFTWARE ENGINEER
@@ -72,6 +74,8 @@ function formatDate(date: Date): string {
         </a>
       </div>
 
+     </div>
+     <MiniIsland/>
     </div>
   </section>
 
@@ -269,7 +273,7 @@ function formatDate(date: Date): string {
   }
 
   .eyebrow {
-    color: var(--color-accent, #b8d47a);
+    color: var(--color-accent);
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -290,12 +294,12 @@ function formatDate(date: Date): string {
   }
 
   .section-heading p {
-    color: var(--color-text-muted, #b5c0cc);
+    color: var(--color-text-muted);
   }
 
   .section-link {
     display: inline-block;
-    color: var(--color-accent, #b8d47a);
+    color: var(--color-accent);
     text-decoration: none;
     font-weight: 600;
   }
@@ -307,47 +311,33 @@ function formatDate(date: Date): string {
   /* Hero */
 
   .hero {
-    position: relative;
-    display: flex;
-    align-items: center;
-    min-height: 650px;
-    padding: 5rem 1.5rem;
-
-    background-image:
-      linear-gradient(
-        90deg,
-        rgba(10, 15, 25, 0.85) 0%,
-        rgba(10, 15, 25, 0.55) 55%,
-        rgba(10, 15, 25, 0.25) 100%
-      ),
-      url("/img/melong.JPG");
-
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    padding: 3.5rem 1.5rem 5rem;
+    background: radial-gradient(ellipse at 70% 45%, var(--sea), var(--sea-shade) 80%);
+    border-bottom: 3px solid var(--color-border);
+    overflow: hidden;
   }
 
   .hero-content {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    max-width: 1100px;
-    margin: 0 auto;
-
-    transform: translateY(-60px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: center;
+    gap: 3rem;
   }
 
+  .hero .eyebrow {
+    color: var(--ochre-light);
+  }
 
   .hero h1 {
-    font-size: clamp(2.7rem, 7vw, 5.5rem);
+    font-size: clamp(2.4rem, 4.6vw, 4.2rem);
     line-height: 1.1;
     margin: 1.5rem 0;
-    color: var(--color-text, white);
+    color: var(--paper-light);
   }
 
   .hero-description {
     max-width: 650px;
-    color: var(--color-text-muted, #b5c0cc);
+    color: var(--paper-light);
     font-size: 1.15rem;
     line-height: 1.8;
   }
@@ -364,7 +354,9 @@ function formatDate(date: Date): string {
   .button {
     display: inline-block;
     padding: 0.9rem 1.5rem;
-    border-radius: 8px;
+    border: 3px solid var(--color-border);
+    border-radius: 16px;
+    box-shadow: 0 4px var(--color-border);
     font-weight: 600;
     text-decoration: none;
     transition: transform 0.2s ease;
@@ -375,13 +367,18 @@ function formatDate(date: Date): string {
   }
 
   .button.primary {
-    background: var(--color-accent, #b8d47a);
-    color: #121820;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
 
   .button.secondary {
-    background: var(--color-surface-light, #293442);
-    color: var(--color-text, white);
+    background: var(--color-surface-light);
+    color: var(--color-text);
+  }
+
+  .hero .button.primary {
+    background: var(--ochre);
+    color: var(--charcoal);
   }
 
   /* Featured projects */
@@ -396,7 +393,7 @@ function formatDate(date: Date): string {
   /* About preview */
 
   .about-preview {
-    background: var(--color-surface, #1d2631);
+    background: var(--color-surface);
     padding: 4rem 1.5rem;
   }
 
@@ -451,7 +448,7 @@ function formatDate(date: Date): string {
   .about-preview p {
     max-width: 700px;
     line-height: 1.8;
-    color: var(--color-text-muted, #b5c0cc);
+    color: var(--color-text-muted);
   }
 
   /* Blog grid */
@@ -466,8 +463,10 @@ function formatDate(date: Date): string {
   .blog-card {
     display: flex;
     flex-direction: column;
-    background: var(--color-surface, #1d2631);
-    border-radius: 12px;
+    background: var(--color-surface);
+    border: 3px solid var(--color-border);
+    border-radius: 18px;
+    box-shadow: 0 5px var(--color-border);
     overflow: hidden;
   }
 
@@ -490,11 +489,11 @@ function formatDate(date: Date): string {
     flex-wrap: wrap;
     gap: 0.5rem;
     font-size: 0.85rem;
-    color: var(--color-text-muted, #b5c0cc);
+    color: var(--color-text-muted);
   }
 
   .category {
-    color: var(--color-accent, #b8d47a);
+    color: var(--color-accent);
     text-transform: capitalize;
   }
 
@@ -504,16 +503,16 @@ function formatDate(date: Date): string {
   }
 
   .blog-card h3 a {
-    color: var(--color-text, white);
+    color: var(--color-text);
     text-decoration: none;
   }
 
   .blog-card h3 a:hover {
-    color: var(--color-accent, #b8d47a);
+    color: var(--color-accent);
   }
 
   .blog-card-content > p {
-    color: var(--color-text-muted, #b5c0cc);
+    color: var(--color-text-muted);
     line-height: 1.6;
   }
 
@@ -525,7 +524,7 @@ function formatDate(date: Date): string {
   }
 
   .blog-tags span {
-    background: var(--color-surface-light, #293442);
+    background: var(--color-surface-light);
     border-radius: 6px;
     padding: 0.3rem 0.65rem;
     font-size: 0.8rem;
@@ -534,7 +533,7 @@ function formatDate(date: Date): string {
   .read-more {
     margin-top: auto;
     padding-top: 1rem;
-    color: var(--color-accent, #b8d47a);
+    color: var(--color-accent);
     text-decoration: none;
     font-weight: 600;
   }
@@ -544,7 +543,7 @@ function formatDate(date: Date): string {
   .contact-preview {
     padding: 4rem 1.5rem;
     text-align: center;
-    background: var(--color-background, #121820);
+    background: var(--color-background);
   }
 
   .contact-preview h2 {
@@ -552,24 +551,28 @@ function formatDate(date: Date): string {
   }
 
   .contact-preview p {
-    color: var(--color-text-muted, #b5c0cc);
+    color: var(--color-text-muted);
     margin-bottom: 2rem;
   }
 
   /* Empty state */
 
   .empty-state {
-    color: var(--color-text-muted, #b5c0cc);
+    color: var(--color-text-muted);
     padding: 2rem 0;
   }
 
   /* Responsive */
 
+  @media (max-width: 900px) {
+    .hero-content {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   @media (max-width: 700px) {
     .hero {
-      min-height: 550px;
-      padding: 4rem 1rem;
-      background-position: 65% center;
+      padding: 3rem 1rem 4rem;
     }
 
     .homepage-section,

@@ -1,80 +1,19 @@
-﻿---
-const coast = 'M390 175 Q405 114 492 122 C505 69 681 51 735 114 Q824 102 845 164 C939 140 1029 202 1012 267 Q1106 301 1040 397 Q1087 480 982 511 Q980 611 877 615 C865 698 734 693 683 669 Q585 736 504 678 Q353 716 323 627 Q207 628 223 527 Q101 494 167 394 Q86 298 193 261 Q182 173 303 187 Q328 154 390 175Z';
-const paths = 'M600 201V361 M296 325C296 498 496 312 600 368C734 316 888 498 900 323 M421 558C431 675 613 542 600 365C594 536 751 683 775 553 M600 361V705';
-const groves = [
- [238,253],[356,222],[412,200],[477,161],[718,165],[782,197],[865,220],[970,274],
- [194,379],[234,451],[421,311],[502,285],[711,299],[787,331],[1013,358],[970,445],
- [295,532],[339,606],[490,477],[710,470],[919,528],[868,604],[500,662],[707,654]
-];
-const range = (n:number) => Array.from({length:n},(_,i)=>i);
 ---
-<svg class="land" width="1200" height="820" viewBox="0 0 1200 820" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
- <defs>
-  <path id="coast" d={coast}/>
-  <clipPath id="inland"><use href="#coast"/></clipPath>
-  <pattern id="grass" width="83" height="69" patternUnits="userSpaceOnUse">
-    <path d="M5 23l4 4 3-7m36 31 3 3 5-5" stroke="#78be57" fill="none" stroke-width="3"/>
-    <path d="M36 9h6M13 50h3m59-16h4" stroke="#d3ef80" stroke-width="4"/>
-  </pattern>
-  <g id="pine" stroke="#276b51" stroke-width="3">
-    <path fill="#ac7442" d="M-5 0v-25H5V0Z"/>
-    <path fill="#299362" d="M0-81Q-11-51-29-25Q-32-9 0-10Q31-10 29-25Z"/>
-    <path fill="#52b94f" d="M0-91Q-11-60-25-44Q-24-32-10-35Q0-27 10-35Q24-32 25-44Z"/>
-    <path fill="#8bd951" d="M0-97L-18-62Q-14-55-6-58Q2-50 18-61Z"/>
-    <path stroke="#cff878" stroke-width="4" d="M-8-67l7-17m-15 40 4-5"/>
-  </g>
-  <g id="oak" stroke="#36774a" stroke-width="3">
-    <path fill="#ae7141" d="M-6 0v-32H6V0Z"/>
-    <path fill="#4eae47" d="M-29-40Q-29-72 0-73Q29-72 29-46C49-23 14-8 0-15C-24-6-46-27-29-40Z"/>
-    <path fill="#92d942" stroke="none" d="M-27-40Q-26-72 0-71Q21-69 23-50Q29-30 6-33Q-5-24-15-34Q-29-30-27-40"/>
-    <path stroke="#dbf96c" stroke-width="6" fill="none" d="M-20-48q2-10 12-14m10 0h2"/>
-    <path stroke="#ffb837" stroke-width="8" d="M-11-39h.2M12-51h.2M16-29h.2"/>
-  </g>
-  <g id="flowers">
-    <path stroke="#419a49" stroke-width="4" d="M-9 0l-4-7M1 1v-12m7 10 5-6"/>
-    <path stroke="ivory" stroke-width="8" d="M-12-9h.1M12-9h.1"/>
-    <circle cy="-14" r="6" fill="#ff745b"/><circle cy="-14" r="2.5" fill="#ffe687"/>
-  </g>
-  <g id="cloud" fill="#fff">
-    <path d="M-90 0q-17-34 24-38q10-32 44-23q38-69 85-2q27-3 34 26q47 8 19 37Z"/>
-    <ellipse rx="73" ry="5" cy="14"/>
-  </g>
- </defs>
- <use href="#coast" fill="#62e3dc" stroke="#61e3dc" stroke-width="178" opacity=".74"/>
- <use class="tide" href="#coast" stroke="#b1f9e9" stroke-width="126"/>
- <use href="#coast" stroke="white" stroke-width="99" transform="translate(0 6)"/>
- <use href="#coast" stroke="#f3b762" stroke-width="87" transform="translate(0 7)"/>
- <use href="#coast" fill="#ffe59b" stroke="#ffe59b" stroke-width="83"/>
- <use href="#coast" stroke="#e9a459" stroke-width="9" transform="translate(0 20)"/>
- <use href="#coast" stroke="#bf793c" stroke-width="5" transform="translate(0 14)"/>
- <use href="#coast" stroke="#70b748" stroke-width="8" transform="translate(0 6)"/>
- <use href="#coast" fill="#a6df62" stroke="#d7f57e" stroke-width="5"/>
- <use href="#coast" fill="url(#grass)"/>
- <g clip-path="url(#inland)" fill="none">
-   <path d={paths} stroke="#94c951" stroke-width="50"/>
-   <path d={paths} stroke="#ffe198" stroke-width="42"/>
-   <path d={paths} stroke="#efbd70" stroke-width="5" stroke-dasharray="6 33 2 21"/>
- </g>
- <g stroke="#825131" stroke-width="3" fill="#cf8346">
-  {range(7).map(i=><rect x="559" y={679+i*14} width="82" height="14" rx="3" fill={i%2?'#ffcc76':'#efad59'}/>)}
-  {[565,635].map(x=>[694,732,771].map(y=><g><rect x={x-6} y={y-16} width="12" height="24" rx="4"/><circle cx={x} cy={y-14} r="7" fill="#ffe0a2"/></g>))}
- </g>
- <g transform="translate(706 746)">
-  <g class="bob" stroke="#654352" stroke-width="3">
-   <ellipse cy="14" rx="53" ry="6" fill="#168faa" stroke="none"/>
-   <path d="M-43-4H46L28 13H-28Z" fill="#f87a52"/>
-   <path d="M0-6V-85l23 7-23 7" fill="#ff7250"/>
-   <path d="M-5-67L-38-14H-5ZM6-62V-14H34Q31-42 6-62" fill="#fff9dc"/>
-  </g>
- </g>
- {groves.map(([x,y],i)=> <g transform={`translate(${x} ${y})`}>
-  {[-30,22,0].map((dx,j)=><g transform={`translate(${dx} ${j*15-20}) scale(${[.83,1.06,.72][j]})`}>
-   <ellipse rx="34" ry="11" fill="#488a42" opacity=".45"/>
-   <g class:list={{sway:j===1}} style={`animation-delay:-${i*.7}s`}><use href={(i+j)%3?'#pine':'#oak'}/></g>
-  </g>)}
-  <use href="#flowers" x="29" y="13"/>
- </g>)}
- {[[365,422],[273,480],[504,325],[660,430],[553,448],[841,436],[382,272],[655,587],[519,564],[827,268],[700,361],[737,425],[552,285],[463,405]].map(([x,y])=><use href="#flowers" x={x} y={y}/>)}
- {range(26).map(i=><g transform={`translate(${220+i*137%760} ${230+i*73%400})`}><circle class="mote" r="3.5" fill="#ffffbc" style={`animation-delay:-${i*.47}s`}/></g>)}
- {[[65,180],[1130,550],[1200,160],[110,670],[-170,410],[1410,390]].map(([x,y],i)=><g transform={`translate(${x} ${y}) scale(${i%2?.74:1})`}><use class="cloud" href="#cloud" style={`animation-delay:-${i*5}s`}/></g>)}
-</svg>
+// Still scenery is one picture (pages/island-ground). Anything that moves is a small
+// layer of its own, so animation never repaints the whole island.
+import { waterfall, cloud, beast, boat } from './artwork.js';
+import { layouts, type Layout } from './places';
+const names = Object.keys(layouts) as Layout[];
+---
+{names.map(name => {
+  const { size:[w,h], horizon, falls, creature, boat:ship, clouds } = layouts[name];
+  return <div class:list={['land',name]} aria-hidden="true">
+    <div class="sky" style={`height:${3000+horizon}px`}></div>
+    <div class="ground" style={`width:${w}px;height:${h}px`}></div>
+    {falls.map(([x,y,fw,fh]) => <svg class="fall" style={`left:${x-fw/2-50}px;top:${y-30}px`} width={fw+100} height={fh+70} viewBox={`${-fw/2-50} -30 ${fw+100} ${fh+70}`} stroke-linecap="round" set:html={waterfall(name,fw,fh)}/>)}
+    <svg class="sprite" style={`left:${creature[0]}px;top:${creature[1]}px;scale:${creature[2]}`} viewBox="-140 -90 260 300" width="260" height="300" stroke-linecap="round" stroke-linejoin="round" set:html={beast(name)}/>
+    <svg class="sprite bob" style={`left:${ship[0]}px;top:${ship[1]}px;scale:${ship[2]}`} viewBox="-140 -90 260 300" width="260" height="300" stroke-linecap="round" stroke-linejoin="round" set:html={boat}/>
+    {clouds.map(([x,y,s],i) => <svg class="cloud" style={`left:${x-170*s}px;top:${y-110*s}px;animation-delay:-${i*5}s`} width={340*s} height={120*s} viewBox="-170 -110 340 120" stroke-linecap="round" stroke-linejoin="round" set:html={cloud}/>)}
+  </div>;
+})}
+<svg class="symbols" width="0" height="0" aria-hidden="true"><g id="cloud" transform="translate(14 6) scale(.74)" stroke-linecap="round" stroke-linejoin="round" set:html={cloud}/></svg>

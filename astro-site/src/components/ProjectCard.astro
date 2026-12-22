@@ -90,10 +90,12 @@ const isExternalLink = link
     flex-direction: column;
     height: 100%;
 
-    background: #202530;
-    color: white;
+    background: var(--color-surface);
+    color: var(--color-text);
 
-    border-radius: 12px;
+    border: 3px solid var(--color-border);
+    border-radius: 18px;
+    box-shadow: 0 5px var(--color-border);
     overflow: hidden;
 
     transition:
@@ -103,7 +105,7 @@ const isExternalLink = link
 
   .project-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 9px var(--color-border);
   }
 
   /* Media */
@@ -112,7 +114,7 @@ const isExternalLink = link
     width: 100%;
     aspect-ratio: 16 / 9;
 
-    background: #141820;
+    background: var(--color-surface-light);
     overflow: hidden;
   }
 
@@ -145,7 +147,7 @@ const isExternalLink = link
   }
 
   .category {
-    color: #b8d47a;
+    color: var(--color-accent);
     font-size: 0.8rem;
     font-weight: bold;
     text-transform: capitalize;
@@ -171,8 +173,8 @@ const isExternalLink = link
   }
 
   .technology-tag {
-    background: var(--color-surface-light, #293442);
-    color: var(--color-accent, #b8d47a);
+    background: var(--color-surface-light);
+    color: var(--color-accent);
 
     padding: 0.3rem 0.6rem;
     border-radius: 5px;
@@ -186,7 +188,7 @@ const isExternalLink = link
 
   a {
     display: inline-block;
-    color: #b8d47a;
+    color: var(--color-accent);
     text-decoration: none;
     font-weight: 600;
   }

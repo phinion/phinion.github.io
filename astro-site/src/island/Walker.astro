@@ -1,0 +1,135 @@
+---
+// Yash as the seated figure from the sketch, still wearing the petals.
+import { layouts } from './places';
+const {wide,tall} = layouts;
+---
+<button class="walker" style={`--x:${wide.home[0]};--y:${wide.home[1]};--tall-x:${tall.home[0]};--tall-y:${tall.home[1]}`} aria-label="Say hello to Yash">
+  <svg viewBox="-44 -100 88 104" aria-hidden="true" stroke="var(--ink-line)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cy="0" rx="22" ry="5" fill="var(--green-shade)" opacity=".4" stroke="none"/>
+    <g class="body">
+      <g class="legs" fill="none" stroke-width="12">
+        <path class="leg" d="M-6-22L-7-4"/><path class="leg" d="M6-22L7-4"/>
+      </g>
+      <g class="crossed" fill="none" stroke-width="12"><path d="M-8-12L-20-5H4M8-12L20-5H-2"/></g>
+      <g class="top">
+        <g class="crown">{[-76,-38,0,38,76].map((r,i)=><path transform={`translate(0 -56) rotate(${r})`} d="M0-14C-10-22-9-31 0-40C9-31 10-22 0-14Z" fill={i%2?'var(--ochre)':'var(--terracotta)'}/>)}</g>
+        <path d="M-15-20L-12-40H12L15-20Z" fill="var(--blue)"/>
+        <path class="arm" d="M-12-36L-20-22M12-36L20-22" stroke-width="7"/>
+        <circle cy="-54" r="15" fill="#c98a5e"/>
+        <path d="M-15-53Q-18-74 0-72Q19-74 15-53Q12-62 3-61Q-10-60-15-53Z" fill="var(--charcoal)"/>
+        <path d="M-12-49Q-9-37 0-38Q9-37 12-49Q6-44 0-45Q-6-44-12-49Z" fill="var(--charcoal)" stroke="none"/>
+        <path d="M-10-54h7m6 0h7" stroke-width="5"/>
+      </g>
+    </g>
+  </svg>
+  <span class="hello" aria-hidden="true">Hey!</span>
+</button>
+<script>
+  import { layouts, type Layout } from './places';
+  import { layout } from './camera';
+  const figure = document.querySelector<HTMLElement>('.walker')!;
+  const map = figure.closest('main')!;
+  const start = figure.getAttribute('style')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const paths = Object.fromEntries((Object.keys(layouts) as Layout[]).map(name => [name,
+    new Map(Object.entries(layouts[name].routes).map(([id,d]) => {
+      const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d',d);
+      return [id,path];
+    }))])) as Record<Layout,Map<string,SVGPathElement>>;
+  let routes = paths[layout()];
+  // The figure is always `along` one route, measured from the clearing.
+  let left: number = layouts[layout()].home[0];
+  let route = '', target = '', along = 0, last = 0, frame = 0;
+  let idle: ReturnType<typeof setTimeout>;
+  const quiet = () => map.hidden || map.hasAttribute('data-welcome') || map.hasAttribute('data-flipping') ||
+    document.hidden || !!document.querySelector('dialog[open]');
+
+  function step(now:number) {
+    const path = routes.get(route);
+    const distance = Math.min(50,now-last)*.34;
+    last = now;
+    const end = path && route === target ? path.getTotalLength() : 0;
+    along += Math.max(-distance,Math.min(distance,end-along));
+    const point = path?.getPointAtLength(along);
+    const [x,y] = point ? [point.x,point.y] : layouts[layout()].home;
+    const dx = x-left;
+    left = x;
+    if (Math.abs(dx) > .2) figure.style.setProperty('--face',dx < 0 ? '-1' : '1');
+    figure.style.left = x+'px';
+    figure.style.top = y+'px';
+    figure.style.zIndex = String(Math.round(y));
+    const arrived = Math.abs(end-along) < .1;
+    if (arrived && route !== target) { route = target; frame = requestAnimationFrame(step); return; }
+    if (arrived) {
+      frame = 0;
+      figure.classList.remove('walking');
+      figure.classList.toggle('away',!!target);
+    } else frame = requestAnimationFrame(step);
+  }
+  // The two compositions have different paths, so start again from the clearing.
+  window.addEventListener('resize',() => {
+    if (routes === paths[layout()]) return;
+    cancelAnimationFrame(frame);
+    routes = paths[layout()];
+    route = target = '';
+    along = frame = 0;
+    left = layouts[layout()].home[0];
+    figure.classList.remove('walking','away');
+    figure.removeAttribute('style');
+    figure.setAttribute('style',start);
+  });
+  function walk(id:string) {
+    if (reduced.matches || target === id) return;
+    target = id;
+    figure.classList.add('walking');
+    if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); }
+  }
+  // With nobody pointing at anything, take an occasional stroll.
+  function rest(delay:number) {
+    clearTimeout(idle);
+    idle = setTimeout(() => {
+      if (!quiet()) walk(target ? '' : Array.from(routes.keys())[Math.floor(Math.random()*routes.size)]);
+      rest(target ? 6000 : 9000);
+    },delay);
+  }
+  for (const place of map.querySelectorAll<HTMLElement>('.place')) {
+    const visit = () => { if (quiet()) return; clearTimeout(idle); walk(routes.has(place.dataset.open!) ? place.dataset.open! : ''); };
+    place.addEventListener('pointerenter',visit);
+    place.addEventListener('focus',visit);
+    place.addEventListener('pointerleave',() => rest(4000));
+    place.addEventListener('blur',() => rest(4000));
+  }
+  figure.addEventListener('click',() => {
+    figure.classList.remove('greet');
+    void figure.offsetWidth;
+    figure.classList.add('greet');
+  });
+  figure.addEventListener('animationend',event => {
+    if ((event.target as Element).matches('.hello')) figure.classList.remove('greet');
+  });
+  rest(7000);
+</script>
+<style is:global>
+.walker {position:absolute;left:calc(var(--x)*1px);top:calc(var(--y)*1px);z-index:640;width:66px;height:79px;margin:-76px -33px 0;border-radius:24px;transform-origin:50% 100%}
+@media(max-aspect-ratio:1/1) {.walker {left:calc(var(--tall-x)*1px);top:calc(var(--tall-y)*1px);z-index:940;scale:1.3}}
+.walker svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible;scale:var(--face,1) 1;transform-origin:50% 96%}
+.walker .crossed,.walker.walking .legs,.walker.away .legs {display:block}
+.walker .legs,.walker:is(.walking,.away) .crossed {display:none}
+.walker:not(.walking,.away) .top {transform:translateY(12px)}
+.walker .crown {transform-box:view-box;transform-origin:0 -56px;transition:rotate .3s}
+.walker:hover .crown {rotate:22deg}
+.walker.walking .body {animation:waddle .36s ease-in-out infinite alternate;transform-origin:0 0}
+.walker.walking .leg {animation:stride .36s ease-in-out infinite alternate;transform-origin:0 -22px}
+.walker.walking .leg+.leg {animation-direction:alternate-reverse}
+.hello {position:absolute;bottom:102%;left:50%;translate:-50% 0;font-size:20px;padding:4px 14px 7px;background:var(--surface);border:var(--edge);border-radius:14px 14px 14px 3px;opacity:0;pointer-events:none}
+.greet .hello {animation:hello 1.8s}
+.greet .body {animation:hop .42s ease-out 2 alternate}
+.greet .crown {animation:spin .9s ease-in-out}
+@keyframes waddle {from {transform:rotate(-7deg)}to {transform:rotate(7deg) translateY(-2px)}}
+@keyframes stride {from {transform:rotate(-24deg)}to {transform:rotate(24deg)}}
+@keyframes hello {0%,100% {opacity:0;transform:translateY(8px)}14%,80% {opacity:1;transform:none}}
+@keyframes hop {to {transform:translateY(-18px)}}
+@keyframes spin {to {transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce) {.greet .hello {opacity:1}}
+</style>

@@ -1,12 +1,16 @@
 import { moving, recenter } from './transitions';
 
-﻿const map = document.querySelector('main')!;
+const map = document.querySelector('main')!;
 const world = document.getElementById('world')!;
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const pointers = new Map<number, PointerEvent>();
-// Give paths extra vertical space on portrait screens.
-const stretch = () => Math.min(1.42,Math.max(1,innerHeight/innerWidth));
-const fit = () => Math.min(innerWidth/1050, innerHeight/(905*stretch()));
+// Tall windows use their own composition. welcome.css and island.css share this query.
+const tall = matchMedia('(max-aspect-ratio: 1/1)');
+export const layout = () => tall.matches ? 'tall' as const : 'wide' as const;
+// Width and height the camera must keep in view, including room for the controls.
+const frames = {wide:[1560,1060],tall:[980,2000]} as const;
+// Short windows also lose a strip to the mode switch. island.css raises the board to match.
+const fit = () => Math.min(innerWidth/frames[layout()][0], (innerHeight-(innerHeight <= 540 ? 70 : 0))/frames[layout()][1]);
 const clamp = (v:number, bound:number) => Math.min(bound, Math.max(-bound, v));
 let scale = fit(), x = 0, y = 0;
 const cameraEnabled = () => !presenting && !map.hasAttribute('data-welcome');
@@ -16,12 +20,11 @@ window.addEventListener('keydown', e => { tabbing = e.key === 'Tab' });
 window.addEventListener('pointerdown', () => { tabbing = false });
 
 function render(smooth = false) {
-  x = clamp(x,460*scale);
-  y = clamp(y,340*scale*stretch());
-  world.style.setProperty('--vertical', String(1/stretch()));
+  x = clamp(x,world.offsetWidth*.42*scale);
+  y = clamp(y,world.offsetHeight*.42*scale);
   world.style.transition = smooth && !motion.matches ? 'transform .32s ease-out' : '';
-  world.style.transform = `translate(${x}px,${y}px) scale(${scale},${scale*stretch()})`;
-  world.style.setProperty('--label', String(Math.max(.68, Math.min(2.1,1/scale))));
+  world.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+  world.style.setProperty('--label', String(Math.max(.5, Math.min(2.4,1/scale))));
 }
 
 function reset(smooth = true) {
@@ -82,8 +85,8 @@ map.addEventListener('focusin', e => {
   const rect = button.getBoundingClientRect();
   if (rect.left >= 0 && rect.right <= innerWidth &&
       rect.top >= 80 && rect.bottom <= innerHeight-100) return;
-  x = (600-button.offsetLeft)*scale;
-  y = (480-button.offsetTop)*scale*stretch();
+  x = (world.offsetWidth/2-button.offsetLeft-button.offsetWidth/2)*scale;
+  y = (world.offsetHeight/2-button.offsetTop-button.offsetHeight/2)*scale;
   render(true);
 });
 let previousFit = fit();

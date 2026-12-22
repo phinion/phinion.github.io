@@ -14,6 +14,8 @@ Start here when designing or reviewing the portfolio, whether you are working by
 | Which choices are settled and why? | [Design decisions](DESIGN_DECISIONS.md) |
 | Where is the original sketch and how should references be used? | [References](references/README.md) |
 
+> **Art rework, 22 December 2026.** The `island-art-rework` branch applies the sketch and palette across the site. See [the applied visual language](ART_DIRECTION.md#applied-on-island-art-rework) and decisions D08 to D14.
+
 ## How to use this guide
 
 - **Implemented** describes source reviewed on `feat/island-makeover` at `e99ebac` on 22 December 2026. This snapshot makes no claim about the live deployment or browser testing.
