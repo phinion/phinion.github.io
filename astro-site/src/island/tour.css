@@ -11,8 +11,8 @@
   font-size:14px;
 }
 .modes button {padding:0 15px;min-height:40px;border:2px solid transparent;border-radius:15px}
-.modes button:hover {background:#ffebad}
-.modes [aria-pressed=true] {background:#ffdb66;border-color:var(--ink);box-shadow:inset 0 -3px #efa447}
+.modes button:hover {background:var(--paper-light)}
+.modes [aria-pressed=true] {background:var(--ochre-light);border-color:var(--ink);box-shadow:inset 0 -3px var(--ochre)}
 body:has(dialog[open]) {overflow:hidden}
 .summary,.start,.tour :is(.controls,.hint,.more-notes,.paging) {display:none}
 html,body {height:100dvh;overflow:hidden}
@@ -24,15 +24,15 @@ html,body {height:100dvh;overflow:hidden}
 }
 .tour:has(dialog[open]) .chapter {overflow:hidden}
 .start button {display:flex;align-items:center;gap:8px;min-height:40px}
-.stack {font-size:14px;color:#7c4732;margin-top:10px}
+.stack {font-size:14px;color:var(--terracotta-shade);margin-top:10px}
 .explore {display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.explore button,.summary .return {padding:10px 14px;border:2px solid;border-radius:14px;background:#ffebad;font-size:14px}
-.explore button:hover,.summary .return:hover {background:#ffdb66}
+.explore button,.summary .return {padding:10px 14px;border:2px solid;border-radius:14px;background:var(--paper-light);font-size:14px}
+.explore button:hover,.summary .return:hover {background:var(--ochre-light)}
 .summary .return {margin-top:24px}
 .tour main,.tour .chapter {position:fixed;inset:0;height:100dvh;isolation:isolate}
 .tour main {
   height:100dvh;
-  background:radial-gradient(ellipse at center,#53dfd6,#37c6db 60%,#29aada);
+  background:radial-gradient(ellipse at 50% 45%,#3a7fa8,var(--sea) 60%,var(--sea-shade));
   cursor:auto;
 }
 .tour main,.tour .place {touch-action:pan-y pinch-zoom}
@@ -49,11 +49,14 @@ html,body {height:100dvh;overflow:hidden}
 }
 .tour .chapter {
   min-height:100dvh;
-  background:repeating-linear-gradient(90deg,#ffffff08 0 3px,transparent 3px 50px),#563448;
+  background:repeating-linear-gradient(90deg,#f8f2e508 0 3px,transparent 3px 50px),var(--blue-shade);
   padding-bottom:calc(20px + env(safe-area-inset-bottom));
 }
-.tour .chapter:has(.room) {background-color:#302148}
-.tour .chapter:has(.laboratory) {background-color:#173448}
+.tour .chapter:has(.room) {background-color:var(--arcade-deep)}
+.tour .chapter:has(.studio) {background-color:var(--studio-shade)}
+.tour .chapter:has(.house) {background-color:var(--house-shade)}
+.tour .chapter:has(.library) {background-color:var(--library-shade)}
+.tour .chapter:has(.laboratory) {background-color:var(--laboratory-shade)}
 /* Size artwork and copy against the viewport, independent of room scrollbars. */
 .tour .chapter [data-scene] {
   position:relative;
@@ -86,8 +89,8 @@ html,body {height:100dvh;overflow:hidden}
   font-size:14px;
 }
 .steps button {flex:1;min-height:40px;padding:0 5px;border-radius:15px;white-space:nowrap}
-.steps button:hover,.steps button:focus-visible {background:#ffdf72}
-.steps button+button {border-left:2px solid #e0be82;border-radius:0 15px 15px 0}
+.steps button:hover,.steps button:focus-visible {background:var(--ochre-light)}
+.steps button+button {border-left:2px solid var(--ochre);border-radius:0 15px 15px 0}
 
 @media(max-width:860px) {
   .tour .in-rooms .steps {width:min(188px,calc(100% - 112px));font-size:13px}
@@ -111,27 +114,27 @@ html,body {height:100dvh;overflow:hidden}
 .summary h2 {font-size:clamp(23px,3vw,32px);letter-spacing:-.04em;margin:0 0 16px}
 .entries {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:24px}
 .entries button {display:inline;text-align:left;font-weight:900;font-size:18px}
-.entries button span {color:#a44838}
+.entries button span {color:var(--terracotta-shade)}
 .entries button:hover {text-decoration:underline}
 .summary p {line-height:1.55}
 .summary article {display:flow-root}
 .career-title {display:none}
 #details article > .career-title {display:block}
-.jobs {clear:both;margin:18px 0 12px;border-bottom:2px dashed #dbc097;font-size:15px}
-.jobs details {border-top:2px dashed #dbc097}
+.jobs {clear:both;margin:18px 0 12px;border-bottom:2px dashed var(--ochre);font-size:15px}
+.jobs details {border-top:2px dashed var(--ochre)}
 .jobs summary {cursor:pointer;padding:12px 0;font-weight:500}
 .jobs summary:hover strong {text-decoration:underline}
-.jobs summary::marker {color:#98432d}
-.jobs span {display:inline-block;min-width:9em;color:#80502f;font-weight:700}
+.jobs summary::marker {color:var(--terracotta-shade)}
+.jobs span {display:inline-block;min-width:9em;color:var(--terracotta-shade);font-weight:700}
 .jobs p {margin:0 0 14px}
 @media(max-width:600px) {
   .jobs span {font-size:13px}
   .jobs strong::before {content:"";display:block;margin-top:4px}
 }
 .contact-row {display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px}
-.contact-row a[download] {color:#873c2a;text-underline-offset:3px;white-space:nowrap}
+.contact-row a[download] {color:var(--terracotta-shade);text-underline-offset:3px;white-space:nowrap}
 :is(.summary,#details) h3 + .tech {margin-top:8px;font-size:14px}
-.tech.hobbies span {background:#bdeedc}
+.tech.hobbies span {background:var(--blue-light)}
 .summary article small {display:block;margin-bottom:6px}
 .summary h3 {margin:14px 0 0;font-size:17px}
 .portrait {aspect-ratio:1;object-fit:cover}

@@ -10,7 +10,7 @@ interface Props {
   entries: {id:string; data:{title:string; image?:string; date?:Date; type?:string}}[];
 }
 const { room,entries } = Astro.props;
-const palette = ['#e46553','#2fa7a7','#ab76ca','#dc9842','#5b8cce'];
+const palette = ['var(--room)','var(--foliage)','var(--ochre-shade)','var(--room-shade)','var(--copper-shade)'];
 ---
 <section data-scene={room} class:list={['interior',room]} aria-label={titles[room]} hidden>
   <Backdrop room={room}/>

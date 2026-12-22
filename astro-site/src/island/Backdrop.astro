@@ -1,53 +1,12 @@
 ---
+// Every interior enlarges the sketch mark that shaped its building outside.
+import { mural, floor, plant } from './rooms.js';
 const {room} = Astro.props;
-const range = (n:number) => Array.from({length:n},(_,i)=>i);
-const spines = ['#ae4849','#437d76','#d99c49','#584669','#6194a2','#bd6144'];
 ---
 <div class="backdrop" aria-hidden="true">
-  <div class="boards"></div>
-  {(room==='studio'||room==='house') && <div class="window">
-    <svg viewBox="0 0 800 300" preserveAspectRatio="none">
-      {room==='studio' ? <>
-
-        {range(40).map(i=><circle class="spark" cx={i*151%800} cy={i*37%160} r={1+i%3} style={`animation-delay:-${i*.21}s`} fill="white"/>)}
-        {range(23).map(i=><g transform={`translate(${i*36} ${83+i*57%109})`}>
-          <rect width="44" height="220" fill={['#393960','#35305c','#484678'][i%3]}/>
-          {i%3===0 && <path d="M18 0v-29" stroke="#494b7c" stroke-width="5"/>}
-          {range(15).map(j=><rect x={6+j%3*11} y={8+Math.floor(j/3)*18} width="6" height="10" fill={(i*7+j*11)%4===0?'#ffc671':'#6f73a5'}/>)}
-        </g>)}
-      </> : <>
-
-        <path d="M0 150Q120 69 210 149T460 147T800 138V300H0" fill="#67b577"/>
-        <path d="M0 182Q190 96 340 194T800 146V300H0" fill="#a2db6b"/>
-        <path d="M0 204H800V300H0" fill="#45c4ce"/>
-        <path d="M515 227h70m-53 12h65m-55 11h29M120 218h49" stroke="#fff9cc" stroke-width="6" stroke-linecap="round"/>
-        <path d="M140 92q15-7 23 6q12-17 27-10M215 63q14-4 19 6q7-11 23-8" stroke="#42718a" stroke-width="5" fill="none"/>
-      </>}
-    </svg>
-  </div>}
-  {room==='library' && <div class="stacks">{range(5).map(row=><div>
-    {range(68).map(i=><i style={`height:${62+(i*31+row*7)%37}%;background:${spines[(i*7+row+Math.floor(i/4))%6]};width:${1+i%3*.52}vw`}/>)}
-  </div>)}</div>}
-  {room==='laboratory' && <>
-    <div class="conduit"></div>
-    {[0,1,2,3].map(i=><div class="tank" style={`left:${[4,28,62,81][i]}%`}>
-      {range(6).map(j=><i style={`left:${12+(j*27)%70}%;animation-delay:-${i+j*.62}s`}/>)}
-    </div>)}
-  </>}
-  {room==='university' && <>
-    <div class="pennant">★</div>
-    <div class="clockface"></div>
-    <div class="lectern"></div>
-  </>}
-  {room!=='laboratory' && [0,1].map(i=><div class="pendant" style={`left:${i?75:21}%`}><i/></div>)}
+  <svg class="mural" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice" stroke-linejoin="round" stroke-linecap="round" set:html={mural(room)}/>
+  <svg class="boards" viewBox="0 0 1200 300" preserveAspectRatio="none" stroke-linejoin="round" set:html={floor(room)}/>
+  {room==='university' && <div class="lectern"></div>}
   {(room==='house'||room==='library') && <div class="rug"></div>}
-  {room!=='laboratory' && <svg class="fern" viewBox="0 0 150 260" stroke="#442b3e" stroke-width="4" stroke-linejoin="round">
-    <ellipse cx="75" cy="241" rx="63" ry="11" fill="#47284055" stroke="none"/>
-    <path d="M73 185Q-4 143 8 67Q71 76 73 185M82 186Q110 98 147 113Q144 166 82 186" fill="#3f956a"/>
-    <path d="M78 185Q27 82 73 8Q127 69 78 185M78 164Q87 49 138 39Q159 90 78 164M66 191Q3 175 3 125Q54 121 66 191" fill="#80c861"/>
-    <path d="M77 155L72 51M89 147L124 70M55 178L23 146" stroke="#428256" fill="none"/>
-    <path d="M29 174H121L108 241H42Z" fill="#c86246"/>
-    <rect x="21" y="164" width="108" height="24" rx="6" fill="#ff9960"/>
-    <path d="M41 202l11 12 11-12 12 12 12-12 12 12 9-12" stroke="#ffcd79" stroke-width="6" fill="none"/>
-  </svg>}
+  {room!=='laboratory' && <svg class="fern" viewBox="0 0 150 260" stroke-linejoin="round" stroke-linecap="round" set:html={plant()}/>}
 </div>

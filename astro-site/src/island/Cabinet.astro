@@ -2,39 +2,40 @@
 interface Props { title:string; id:string; index:number; artwork?:string }
 const {title,id,index,artwork} = Astro.props;
 const [light, paint, shadow] = [
-  ['#72fbff','#288ada','#304399'],
-  ['#ff9abd','#f34480','#972864'],
-  ['#ffe985','#ff933d','#b74150'],
-  ['#8dffd3','#24bbab','#285581']
+  ['var(--neon)','var(--neon-shade)','var(--arcade-deep)'],
+  ['var(--arcade-light)','var(--arcade)','var(--arcade-shade)'],
+  ['var(--ochre-light)','var(--ochre)','var(--ochre-shade)'],
+  ['var(--studio-light)','var(--studio)','var(--studio-shade)']
 ][index%4];
 ---
 <button class="cabinet" data-open={'arcade/'+id} aria-label={'Open '+title}
   style={`--light:${light};--paint:${paint};--shadow:${shadow}`}>
-  <svg viewBox="0 0 220 390" stroke="#150f2b" stroke-width="5" stroke-linejoin="round" aria-hidden="true">
-    <ellipse cx="110" cy="374" rx="108" ry="15" stroke="none" fill="#120e2d" opacity=".72"/>
-    <rect x="24" y="333" width="172" height="42" rx="6" fill="#292040"/>
-    <path fill={shadow} d="M11 61V24Q11 9 26 9H194Q209 9 209 24V61L196 179L214 227V252L199 278V358Q199 364 191 364H29Q21 364 21 358V278L6 252V227L24 179Z"/>
-    <path fill="#272142" d="M26 43H194L182 187H38Z"/>
+  <svg viewBox="0 0 220 390" stroke="var(--ink-line)" stroke-width="4" stroke-linejoin="round" aria-hidden="true">
+    <ellipse cx="110" cy="374" rx="108" ry="15" stroke="none" fill="var(--room-deep)" opacity=".72"/>
+    <rect x="24" y="333" width="172" height="42" rx="6" fill="var(--room-deep)"/>
+    <path fill={paint} d="M11 61V24Q11 9 26 9H194Q209 9 209 24V61L196 179L214 227V252L199 278V358Q199 364 191 364H29Q21 364 21 358V278L6 252V227L24 179Z"/>
+    <path d="M201 30V62L189 180L206 228V276L192 280V360H176V200ZM12 252L22 279V358H38V262Z" fill={shadow} stroke="none"/>
+    <path fill="var(--room-deep)" d="M26 43H194L182 187H38Z"/>
     <path stroke={light} d="M19 65L32 178M201 65L188 178M30 276V350H190V276" fill="none"/>
     <rect x="11" y="8" width="198" height="62" rx="11" fill={paint}/>
-    <rect x="20" y="16" width="180" height="46" rx="7" fill="#241837" stroke={light} stroke-width="3"/>
+    <rect x="20" y="16" width="180" height="46" rx="7" fill="var(--room-deep)" stroke={light} stroke-width="3"/>
     <path d="M38 188L24 183L7 227H213L196 183L182 188Z" fill={paint}/>
-    <path d="M7 227H213V250H7Z" fill="#382c57"/>
+    <path d="M7 227H213V250H7Z" fill="var(--room-shade)"/>
     <path d="M15 234H205" stroke={light} stroke-width="4"/>
-    <path d="M40 261H180V344H40Z" fill="#2a2044"/>
+    <path d="M40 261H180V344H40Z" fill="var(--room-deep)"/>
     <path d="M43 268L85 303L43 293ZM177 268L135 303L177 293Z" fill={paint} stroke="none"/>
     <path d="M43 302L79 315L43 316ZM177 302L141 315L177 316Z" fill={light} stroke="none"/>
-    <rect x="86" y="270" width="48" height="60" rx="6" fill="#504364"/>
+    <rect x="86" y="270" width="48" height="60" rx="6" fill="var(--room)"/>
     {[99,121].map(x=><>
-      <rect x={x-7} y="279" width="14" height="23" rx="3" stroke-width="3" fill="#ff6545"/>
+      <rect x={x-7} y="279" width="14" height="23" rx="3" stroke-width="3" fill="var(--terracotta)"/>
       <path d={`M${x} 283v12`} stroke-width="3"/>
-      <circle cx={x} cy="315" r="5" stroke-width="2" fill="#24172d"/>
+      <circle cx={x} cy="315" r="5" stroke-width="2" fill="var(--room-deep)"/>
     </>)}
-    <ellipse cx="60" cy="211" rx="19" ry="6" fill="#433550"/>
+    <ellipse cx="60" cy="211" rx="19" ry="6" fill="var(--room-shade)"/>
     <path d="M60 211V184" stroke-width="9"/>
-    <circle cx="60" cy="185" r="13" fill="#ff4462"/>
-    <circle cx="56" cy="181" r="4" fill="#ffd7db" stroke="none"/>
-    {['#ff4671','#ffdd57','#51f8d2'].map((fill,i)=>
+    <circle cx="60" cy="185" r="13" fill="var(--terracotta)"/>
+    <circle cx="56" cy="181" r="4" fill="var(--paper)" stroke="none"/>
+    {['var(--terracotta)','var(--ochre-light)','var(--room-light)'].map((fill,i)=>
       <ellipse cx={118+i*25} cy={211-i*4} rx="10" ry="7" fill={fill} stroke-width="4"/>)}
   </svg>
   <span class="game-name" style={`font-size:${title.length>18?6:8.5}cqw`}>{title}</span>

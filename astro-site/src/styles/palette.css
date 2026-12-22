@@ -1,0 +1,72 @@
+/* The first five colours come from docs/design/ART_DIRECTION.md. Blue balances
+   them: it carries water, interface and night. Green belongs to plants. */
+:root {
+  --paper:#eae1ce;
+  --sage:#a8b59a;
+  --green:#385c50;
+  --terracotta:#d4693f;
+  --charcoal:#292f2d;
+
+  --paper-light:#f8f0de;
+  --paper-shade:#d9c7a5;
+  --sage-light:#cad3bb;
+  --sage-shade:#849879;
+  --green-light:#467a66;
+  --leaf-light:#7ba683;
+  --green-shade:#274339;
+  --terracotta-light:#f0976a;
+  --terracotta-shade:#9c452b;
+  --terracotta-deep:#5c3022;
+  --ochre:#efb24c;
+  --ochre-light:#fbdc94;
+  --ochre-shade:#bd7e30;
+
+  --sea:#2f6f97;
+  --sea-light:#74b9cf;
+  --sea-shade:#275f85;
+  --blue:#3f86a8;
+  --blue-light:#84bfd0;
+  --blue-shade:#295873;
+  --blue-deep:#1f3a50;
+
+  /* Landscape and buildings only */
+  --ink-line:#202a2e;
+  --sky:#1f5273;
+  --sky-low:#4b92af;
+  --grass:#a9b04c;
+  --grass-light:#c6c45f;
+  --grass-shade:#879a45;
+  --grass-deep:#56733c;
+  --foliage:#35664b;
+  --foliage-light:#5a8a54;
+  --foliage-shade:#22493c;
+  --rock:#7b7b78;
+  --rock-light:#a99d8a;
+  --rock-shade:#596167;
+  --rock-deep:#414b54;
+  --sand:#e9cd96;
+  --sand-shade:#c79f63;
+  --timber:#8b5a3a;
+  --timber-light:#c08a55;
+  --timber-shade:#58392b;
+
+  /* One family per place, shared by the building and its room */
+  --studio:#5b5596; --studio-light:#8f89cc; --studio-shade:#3e3a70; --studio-deep:#242147;
+  --arcade:#bf3a76; --arcade-light:#f58bb0; --arcade-shade:#74285f; --arcade-deep:#2b1740;
+  --house:#c0502f; --house-light:#ec9660; --house-shade:#8a3825; --house-deep:#4a2219;
+  --library:#30694f; --library-light:#78a981; --library-shade:#204b3b; --library-deep:#132e27;
+  --university:#8e303e; --university-light:#c8686f; --university-shade:#622231; --university-deep:#341522;
+  --laboratory:#38a89b; --laboratory-light:#a5e0d0; --laboratory-shade:#1f706d; --laboratory-deep:#123f46;
+  --neon:#58d9d6;
+  --neon-shade:#2b7f97;
+  --lime:#c0d94f;
+  --butter:#f4d38b;
+  --butter-shade:#d5a55a;
+  --copper:#bd7448;
+  --copper-light:#e7a878;
+  --copper-shade:#86492f;
+  --mahogany:#5d2f26;
+  --mahogany-light:#8e5140;
+  --mahogany-shade:#48221d;
+  --burgundy:#8e303e;
+}

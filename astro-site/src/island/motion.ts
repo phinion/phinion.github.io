@@ -1,7 +1,7 @@
 // Shared by the pre-paint cover, animations and gesture detection.
 // Durations and quiet periods are in ms. Distances are CSS pixels.
 export const motion = {
-  navy: '#101930',
+  navy: '#1f3a50',
   entrance: 1500,
   cloudEase: 'cubic-bezier(.48,0,.6,1)',
   recenter: 520,

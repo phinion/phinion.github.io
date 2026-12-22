@@ -198,13 +198,13 @@ function formatDate(date: Date): string {
     max-width: 960px;
     margin: 0 auto;
     padding: 3rem 1.5rem 5rem;
-    color: var(--color-text, #f4f6f8);
+    color: var(--color-text);
   }
 
   .back-link {
     display: inline-block;
     margin-bottom: 2rem;
-    color: var(--color-accent, #b8d47a);
+    color: var(--color-accent);
     text-decoration: none;
   }
 
@@ -217,14 +217,14 @@ function formatDate(date: Date): string {
   }
 
   .project-header h1 {
-    color: var(--color-text, #f4f6f8);
+    color: var(--color-text);
     font-size: clamp(2.5rem, 6vw, 4rem);
     line-height: 1.1;
     margin: 1rem 0;
   }
 
   .project-header p {
-    color: var(--color-text-muted, #b5c0cc);
+    color: var(--color-text-muted);
     font-size: 1.1rem;
     line-height: 1.7;
     max-width: 700px;
@@ -237,8 +237,8 @@ function formatDate(date: Date): string {
   }
 
   .categories span {
-    background: var(--color-surface-light, #293442);
-    color: var(--color-accent, #b8d47a);
+    background: var(--color-surface-light);
+    color: var(--color-accent);
     padding: 0.5rem 1rem;
     border-radius: 6px;
     text-transform: capitalize;
@@ -287,8 +287,8 @@ function formatDate(date: Date): string {
   .project-links a {
     display: inline-block;
     padding: 0.8rem 1.5rem;
-    background: var(--color-accent, #b8d47a);
-    color: var(--color-background, #121820);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
     border-radius: 8px;
     text-decoration: none;
     font-weight: 600;
@@ -301,7 +301,7 @@ function formatDate(date: Date): string {
   .project-content {
     margin-top: 3rem;
     line-height: 1.8;
-    color: var(--color-text-muted, #b5c0cc);
+    color: var(--color-text-muted);
     font-size: 1rem;
     overflow-wrap: break-word;
   }
@@ -309,7 +309,7 @@ function formatDate(date: Date): string {
   .project-content :global(h1),
   .project-content :global(h2),
   .project-content :global(h3) {
-    color: var(--color-text, #f4f6f8);
+    color: var(--color-text);
     margin-top: 2.5rem;
     margin-bottom: 1rem;
   }
@@ -323,7 +323,7 @@ function formatDate(date: Date): string {
   }
 
   .project-content :global(a) {
-    color: var(--color-accent, #b8d47a);
+    color: var(--color-accent);
   }
 
   .project-content :global(img) {
@@ -342,17 +342,17 @@ function formatDate(date: Date): string {
   .related-posts {
     margin-top: 4rem;
     padding-top: 2rem;
-    border-top: 1px solid var(--color-border, #364252);
+    border-top: 1px solid var(--color-border);
   }
 
   .related-posts h2 {
     font-size: 1.8rem;
     margin-bottom: 0.5rem;
-    color: var(--color-text, white);
+    color: var(--color-text);
   }
 
   .related-intro {
-    color: var(--color-text-muted, #b5c0cc);
+    color: var(--color-text-muted);
     margin-bottom: 1.5rem;
   }
 
@@ -369,17 +369,19 @@ function formatDate(date: Date): string {
     gap: 1rem;
 
     padding: 1.25rem;
-    border-radius: 10px;
+    border: 3px solid var(--color-border);
+    border-radius: 18px;
+    box-shadow: 0 5px var(--color-border);
 
-    background: var(--color-surface, #1d2631);
-    color: var(--color-text, white);
+    background: var(--color-surface);
+    color: var(--color-text);
     text-decoration: none;
 
     transition: background 0.2s;
   }
 
   .related-post:hover {
-    background: var(--color-surface-light, #293442);
+    background: var(--color-surface-light);
   }
 
   .related-post-info {
@@ -388,7 +390,7 @@ function formatDate(date: Date): string {
   }
 
   .post-category {
-    color: var(--color-accent, #b8d47a);
+    color: var(--color-accent);
     text-transform: capitalize;
     font-size: 0.8rem;
     font-weight: 600;
@@ -396,19 +398,19 @@ function formatDate(date: Date): string {
 
   .related-post h3 {
     margin: 0.5rem 0;
-    color: var(--color-text, white);
+    color: var(--color-text);
     font-size: 1.2rem;
   }
 
   .related-post p {
     margin: 0;
-    color: var(--color-text-muted, #b5c0cc);
+    color: var(--color-text-muted);
     font-size: 0.9rem;
     line-height: 1.6;
   }
 
   .related-post time {
-    color: var(--color-text-muted, #b5c0cc);
+    color: var(--color-text-muted);
     font-size: 0.85rem;
     white-space: nowrap;
   }
@@ -423,8 +425,8 @@ function formatDate(date: Date): string {
   .post-tags span {
     padding: 0.25rem 0.65rem;
     border-radius: 6px;
-    background: var(--color-background, #121820);
-    color: var(--color-text-muted, #b5c0cc);
+    background: var(--color-background);
+    color: var(--color-text-muted);
     font-size: 0.75rem;
   }
 
