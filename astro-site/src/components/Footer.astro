@@ -5,34 +5,44 @@ const year = 2026;//new Date().getFullYear();
 <footer class="site-footer">
   <div class="container footer-content">
     <p>© {year} Yash Vishwanath</p>
+    <a href="/" class="menu-button">Back to Menu</a>
     <p>Made with Astro 🚀</p>
   </div>
 </footer>
 
 <style>
   .site-footer {
-    background: var(--color-surface);
-    border-top: 3px solid var(--color-border);
-    padding: 2rem 0;
+    background: var(--color-bar);
+    border-top: 3px solid var(--color-highlight);
+    padding: 1.5rem 0;
     color: var(--color-text-muted);
   }
 
   .footer-content {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    flex-wrap: wrap;
     gap: 1rem;
   }
 
-  .site-footer p {
+  .footer-content p {
     margin: 0;
+  }
+
+  .footer-content p:last-child {
+    text-align: right;
   }
 
   @media (max-width: 700px) {
     .footer-content {
-      justify-content: center;
-      text-align: center;
+      grid-template-columns: 1fr;
+      justify-items: center;
+      gap: 0.5rem;
+    }
+
+    .menu-button {
+      order: -1;
+      margin-bottom: 0.5rem;
     }
   }
 </style>

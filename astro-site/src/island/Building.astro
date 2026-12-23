@@ -1,6 +1,0 @@
----
-// Each landmark grows from one mark in the sketch, so its silhouette identifies it.
-import { building } from './artwork.js';
-const {id} = Astro.props;
----
-<svg viewBox="-170 -300 370 330" class="building" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round" set:html={building(id)}/>

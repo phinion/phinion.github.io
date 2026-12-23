@@ -123,9 +123,9 @@ function getYouTubeEmbedUrl(url: string): string | null {
   .media-item {
     margin: 0;
     overflow: hidden;
-    border-radius: 12px;
+    border-radius: var(--tile-radius);
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
+    border: var(--tile-border);
   }
 
   .media-item img {

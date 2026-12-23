@@ -3,6 +3,7 @@
 import '../styles/palette.css';
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
+import MenuBar from "../components/MenuBar.astro";
 
 interface Props {
   title: string;
@@ -15,6 +16,10 @@ const {
   description = "Games, software and creative projects by Yash Vishwanath.",
   currentPage = "home"
 } = Astro.props;
+
+// The home page is the menu itself, so it has the bottom bar instead of the
+// header and footer that lead back to it.
+const isMenu = currentPage === "home";
 ---
 
 <!doctype html>
@@ -30,13 +35,13 @@ const {
     <link rel="stylesheet" href="/css/style.css" />
   </head>
 
-  <body>
-    <Navbar currentPage={currentPage} />
+  <body class={isMenu ? "menu" : undefined}>
+    {!isMenu && <Navbar currentPage={currentPage} />}
 
     <main>
         <slot />
     </main>
 
-    <Footer />
+    {isMenu ? <MenuBar /> : <Footer />}
   </body>
 </html>

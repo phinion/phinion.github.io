@@ -93,9 +93,8 @@ const isExternalLink = link
     background: var(--color-surface);
     color: var(--color-text);
 
-    border: 3px solid var(--color-border);
-    border-radius: 18px;
-    box-shadow: 0 5px var(--color-border);
+    border: var(--tile-border);
+    border-radius: var(--tile-radius);
     overflow: hidden;
 
     transition:
@@ -105,7 +104,6 @@ const isExternalLink = link
 
   .project-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 9px var(--color-border);
   }
 
   /* Media */

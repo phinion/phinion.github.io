@@ -1,18 +1,23 @@
 /* Page roles. The colours themselves live in src/styles/palette.css. */
 :root {
-  --color-background: var(--paper);
-  --color-surface: var(--paper-light);
-  --color-surface-light: #d3e0df;
+  --color-background: var(--mist);
+  --color-surface: var(--white);
+  --color-surface-light: var(--aqua-pale);
+  --color-bar: var(--cloud);
 
-  --color-text: var(--charcoal);
-  --color-text-muted: #4d5852;
+  --color-text: var(--ink);
+  --color-text-muted: var(--slate);
 
-  --color-accent: var(--blue-shade);
-  --color-accent-hover: var(--blue-deep);
-  --color-on-accent: var(--paper-light);
+  --color-accent: var(--aqua-deep);
+  --color-accent-hover: var(--aqua-dark);
+  --color-on-accent: var(--white);
 
-  --color-orange: var(--terracotta);
-  --color-border: var(--charcoal);
+  --color-highlight: var(--aqua);
+  --color-border: var(--line);
+
+  /* Shared by channels, cards and panels */
+  --tile-border: 3px solid var(--color-border);
+  --tile-radius: 18px;
 }
 
 /* Reset */
@@ -33,6 +38,16 @@ body {
   font-family: "Trebuchet MS", system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.6;
+
+  /* Keeps the footer at the bottom of short pages */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+main {
+  flex: 1;
 }
 
 /* General layout */
@@ -65,9 +80,31 @@ a {
   color: inherit;
 }
 
+/* The way back to the home menu, in the header and footer */
+.menu-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1.4rem;
+  background: var(--color-surface);
+  border: var(--tile-border);
+  border-radius: 999px;
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.menu-button:hover {
+  border-color: var(--color-highlight);
+}
+
+.menu-button svg {
+  fill: var(--color-accent);
+}
+
 /* Accessibility */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 3px solid var(--color-accent);
   outline-offset: 3px;
 }
 

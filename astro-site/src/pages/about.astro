@@ -301,7 +301,7 @@ const interests = [
   }
 
   .intro-text h1 {
-    font-size: clamp(2.5rem, 6vw, 4rem);
+    font-size: clamp(2.1rem, 5vw, 3rem);
     margin: 1rem 0;
   }
 
@@ -321,7 +321,7 @@ const interests = [
     justify-self: end;
     aspect-ratio: 3 / 4;
     overflow: hidden;
-    border-radius: 16px;
+    border-radius: var(--tile-radius);
   }
 
   .intro-image img {
@@ -333,6 +333,7 @@ const interests = [
   /* Sections */
 
   .about-section {
+    scroll-margin-top: 1.5rem;
     margin-bottom: 5rem;
   }
 
@@ -341,7 +342,7 @@ const interests = [
   }
 
   .section-heading h2 {
-    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
     margin: 0.5rem 0;
   }
 
@@ -368,13 +369,13 @@ const interests = [
     top: 1.75rem;
     width: 12px;
     height: 12px;
-    background: var(--color-orange);
+    background: var(--color-highlight);
     border-radius: 50%;
   }
 
   .experience-card {
     background: var(--color-surface);
-    border-radius: 12px;
+    border-radius: var(--tile-radius);
     overflow: hidden;
   }
 
@@ -474,7 +475,7 @@ const interests = [
   .education-card {
     background: var(--color-surface);
     padding: 1.5rem;
-    border-radius: 12px;
+    border-radius: var(--tile-radius);
   }
 
   .skill-group h3 {

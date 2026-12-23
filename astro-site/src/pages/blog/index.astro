@@ -224,7 +224,7 @@ function formatDate(date: Date): string {
   }
 
   .blog-intro h1 {
-    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    font-size: clamp(2.1rem, 5vw, 3rem);
     margin-bottom: 1rem;
   }
 
@@ -251,8 +251,8 @@ function formatDate(date: Date): string {
 
   .filter-group button {
     padding: 0.55rem 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border: var(--tile-border);
+    border-radius: 999px;
     background: var(--color-surface);
     color: var(--color-text);
 
@@ -295,9 +295,8 @@ function formatDate(date: Date): string {
     flex-direction: column;
 
     background: var(--color-surface);
-    border: 3px solid var(--color-border);
-    border-radius: 18px;
-    box-shadow: 0 5px var(--color-border);
+    border: var(--tile-border);
+    border-radius: var(--tile-radius);
     overflow: hidden;
 
     transition: transform 0.2s ease;
