@@ -1,6 +1,7 @@
 // The salt flat as the backdrop of the site. Scrolling turns the day and lowers
 // the viewer toward the water; the cursor leaves ripples in it.
 import { createRenderer, RIPPLES, type Ripple } from './render';
+import { isNight } from './night';
 
 const LENS = 1.2; // sky.glsl
 const EYE = 1.6; // metres above the salt, as in scene.glsl
@@ -37,6 +38,9 @@ export function startBackground(canvas: HTMLCanvasElement) {
   let counted = 0;
   let adapting = true;
   let shown = 0;
+  let night = root.hasAttribute('data-night');
+  // Page changes replace the attributes of <html>.
+  document.addEventListener('astro:after-swap', () => root.toggleAttribute('data-night', night));
 
   /** Drops a ripple at a point on the screen, if there is water there. */
   function drop(x: number, y: number, size = 1) {
@@ -84,6 +88,11 @@ export function startBackground(canvas: HTMLCanvasElement) {
         drop(Math.random() * innerWidth, innerHeight * (1 - ground * Math.random() * 0.9), 0.6 + Math.random());
       }
     }
+    if (isNight(hour) !== night) {
+      night = !night;
+      root.toggleAttribute('data-night', night);
+    }
+
     renderer!.draw(hour / 24, seconds, { ground, travel, ripples });
     canvas.dataset.ready = '';
 

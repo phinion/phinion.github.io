@@ -2,6 +2,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import '../styles/palette.css';
+import { isNight } from '../salt-flat/night';
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
 import MenuBar from "../components/MenuBar.astro";
@@ -33,7 +34,7 @@ const specks = [
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-night={isNight(hours[0]) ? "" : undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
