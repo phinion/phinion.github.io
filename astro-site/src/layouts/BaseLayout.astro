@@ -25,12 +25,6 @@ const {
 // The home page is the menu itself, so it has the bottom bar instead of the
 // header and footer that lead back to it.
 const isMenu = currentPage === "home";
-
-// Small background bubbles: how far across, and how wide in pixels.
-const specks = [
-  [2, 34], [6, 14], [11, 58], [19, 20], [27, 12], [34, 40], [43, 16], [51, 26],
-  [58, 12], [66, 48], [73, 18], [81, 30], [88, 66], [93, 16], [97, 24]
-];
 ---
 
 <!doctype html>
@@ -54,10 +48,6 @@ const specks = [
 
   <body class={isMenu ? "menu" : undefined} data-hours={hours.join(" ")}>
     <canvas class="sky" aria-hidden="true" transition:persist="sky"></canvas>
-
-    <div class="fizz" aria-hidden="true">
-      {specks.map(([x, size]) => <i style={`--x:${x}%;--size:${size}px`} />)}
-    </div>
 
     {!isMenu && <Navbar currentPage={currentPage} />}
 

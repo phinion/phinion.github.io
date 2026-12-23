@@ -1,4 +1,4 @@
-/* Glass cases, the newspaper columns they sit in, and the air around them. */
+/* Glass cases, and the newspaper columns they sit in. */
 
 @property --turn {
   syntax: "<angle>";
@@ -400,36 +400,6 @@ html[data-night]:has(.peek[open]) {
 .columns > * {
   break-inside: avoid;
   margin: 0 0 var(--gap);
-}
-
-/* ---- Small bubbles rising through the page ---- */
-
-.fizz {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.fizz i {
-  position: absolute;
-  left: var(--x);
-  top: 0;
-  width: var(--size);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.95) 0 7%, transparent 13%),
-    radial-gradient(circle at 68% 76%, rgb(255 255 255 / 0.5) 0 4%, transparent 12%),
-    radial-gradient(circle, transparent 52%, rgb(255 190 232 / 0.35) 62%, rgb(150 226 255 / 0.55) 68%, rgb(255 255 255 / 0.75) 70.5%, transparent 71.5%);
-  will-change: transform;
-}
-
-.fizz i.popped {
-  opacity: 0;
-  scale: 1.5;
-  transition: scale 0.16s ease-out, opacity 0.16s;
 }
 
 /* ---- Scroll-driven entrances ---- */

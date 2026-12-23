@@ -215,49 +215,11 @@ function frame(now: number) {
       style.setProperty('--lean-y', b.ty.toFixed(3));
     }
   }
-  fizz(dt, drifting);
-}
-
-/* ---- The small ones, which rise, slip past at different depths, and pop ---- */
-
-interface Speck { el: HTMLElement; x: number; y: number; size: number; depth: number; popped: number }
-let specks: Speck[] = [];
-
-function gatherSpecks() {
-  specks = [...document.querySelectorAll<HTMLElement>('.fizz i')].map((el, i) => {
-    const size = el.offsetWidth;
-    return { el, size, x: el.offsetLeft, y: ((i * 0.618) % 1) * innerHeight, depth: size / 70, popped: 0 };
-  });
-}
-
-function fizz(dt: number, drifting: boolean) {
-  const span = innerHeight + 160;
-  for (const speck of specks) {
-    if (speck.popped > 0) {
-      speck.popped -= dt;
-      if (speck.popped <= 0) {
-        speck.y = innerHeight + 60;
-        speck.el.classList.remove('popped');
-      }
-      continue;
-    }
-    if (drifting) speck.y -= dt * (14 + speck.depth * 26);
-    speck.y -= rush * speck.depth * 0.55;
-    speck.y = ((((speck.y + 80) % span) + span) % span) - 80;
-    const sway = Math.sin(clock * 0.9 + speck.x) * 12;
-    speck.el.style.transform = `translate3d(${sway.toFixed(1)}px,${speck.y.toFixed(1)}px,0)`;
-    const r = speck.size / 2;
-    if (Math.hypot(pointer.x - speck.x - sway - r, pointer.y - speck.y - r) < r + 4) {
-      speck.popped = 0.6 + Math.random() * 2;
-      speck.el.classList.add('popped');
-    }
-  }
 }
 
 function start() {
   setActive();
   measure();
-  gatherSpecks();
   lastScroll = scrollY;
   if (still.matches) return;
   root.classList.add('live');

@@ -88,11 +88,7 @@ const channels = [
     <section class="front">
 
       <div class="masthead">
-        <p class="nameplate">
-          <strong>Phinion</strong>
-          <span>Games Software Engineer</span>
-        </p>
-        <h1>Hey, I'm Yash. I make cool games and cool stuff.</h1>
+        <h1>Hey, I'm Yash.</h1>
         <p class="standfirst">
           I'm a game developer and software engineer
           who loves building interactive experiences,
@@ -380,7 +376,7 @@ const channels = [
   }
 
   h1 {
-    font-size: clamp(2.1rem, 4.6vw, 4.4rem);
+    font-size: clamp(2.6rem, 5.6vw, 5.4rem);
     line-height: 1.04;
     letter-spacing: -0.02em;
     text-wrap: balance;
@@ -451,26 +447,8 @@ const channels = [
 
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 1.25rem;
-  }
-
-  .nameplate {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0 1rem;
-    margin-bottom: auto;
-    padding-bottom: 0.6rem;
-    border-bottom: 4px double var(--color-rule);
-    color: var(--color-text);
-    font-weight: 700;
-  }
-
-  .nameplate strong {
-    font-size: clamp(1.5rem, 2.4vw, 2.2rem);
-    line-height: 1.1;
   }
 
   .standfirst {
@@ -770,6 +748,28 @@ const channels = [
   }
 
   @media (max-width: 1000px) {
+    .channels {
+      min-height: 0;
+      grid-auto-rows: auto;
+      align-content: center;
+    }
+
+    .channels :global(.card) {
+      aspect-ratio: 1;
+    }
+
+    /* A photo fills its whole square, with the name over its lower edge */
+    .channels .art:has(img) {
+      grid-area: 1 / 1 / -1 / -1;
+    }
+
+    .channels .art:has(img) + .words {
+      grid-area: 2 / 1;
+      z-index: 1;
+      background: var(--glass-bar);
+      backdrop-filter: blur(10px);
+    }
+
     .spread,
     .spread.flip {
       grid-template-columns: minmax(0, 1fr);
@@ -795,13 +795,14 @@ const channels = [
       min-height: 0;
     }
 
-    .channels {
-      min-height: 0;
-      grid-auto-rows: auto;
+    .masthead {
+      gap: 0.8rem;
+      padding-block: 0;
     }
 
-    .channels :global(.card) {
-      aspect-ratio: 4 / 3;
+    .standfirst {
+      font-size: 1rem;
+      line-height: 1.45;
     }
 
     .spread .columns {
