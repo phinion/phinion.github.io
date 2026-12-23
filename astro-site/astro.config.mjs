@@ -7,5 +7,7 @@ export default defineConfig({
   redirects: {
     '/projects': '/#projects',
     '/about': '/#about',
+    // The island lives on the `island` branch; old links land on the menu.
+    '/island': '/',
   },
 });
