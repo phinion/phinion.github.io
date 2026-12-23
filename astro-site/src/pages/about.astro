@@ -1,107 +1,19 @@
 ---
+import Bubble from "../components/Bubble.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-
-const experience = [
-  {
-    role: "Game Engineer",
-    company: "Code Wizards",
-    period: "July 2023 – Present",
-    location: "Reading, UK",
-    description:
-      "Developing and supporting games across multiple platforms, from early prototyping through release and live support.",
-    responsibilities: [
-      "Designed and implemented gameplay systems and features using Unity and C#.",
-      "Developed and optimised Unity applications for Nintendo Switch, PlayStation 5 and mobile.",
-      "Worked across physics, UI, multiplayer, animation and audio systems.",
-      "Built custom Unity Editor tools and contributed to performance optimisation.",
-      "Supported CI/CD workflows using TeamCity for automated builds and deployments.",
-      "Collaborated with clients on technical requirements and represented products at industry events."
-    ],
-    technologies: [
-      "Unity",
-      "Unreal",
-      "C#",
-      "C++",
-      "Go",
-      "Nintendo Switch",
-      "PS5",
-      "Mobile",
-      "Azure",
-      "Nakama",
-      "PlayFab",
-      "Pragma",
-      "CI/CD"
-    ]
-  },
-  {
-    role: "Lead Programmer",
-    company: "Fireslug Studios",
-    period: "November 2020 – July 2023",
-    location: "Remote",
-    description:
-      "Led a team of programmers developing a 3D action RPG in Unity.",
-    responsibilities: [
-      "Led and coordinated the programming team, delegating tasks and managing dependencies.",
-      "Planned development milestones and translated requirements into actionable tasks.",
-      "Designed and implemented gameplay systems and features using Unity and C#.",
-      "Collaborated with other team leads on priorities and technical requirements.",
-      "Conducted technical interviews and participated in recruitment."
-    ],
-    technologies: [
-      "Unity",
-      "C#",
-      "Gameplay Systems",
-      "Technical Leadership"
-    ]
-  }
-];
-
-const skillGroups = [
-  {
-    title: "Game Development",
-    skills: [
-      "Unity", "C#", "Gameplay Architecture",
-      "Physics", "Multiplayer", "UI",
-      "Animation", "Audio", "Optimisation"
-    ]
-  },
-  {
-    title: "Programming",
-    skills: [
-      "C++", "Python", "HTML",
-      "CSS", "GLSL", "Unity Editor Tools"
-    ]
-  },
-  {
-    title: "Tools & DevOps",
-    skills: [
-      "Git", "Rider", "Visual Studio",
-      "TeamCity", "CI/CD", "AWS",
-      "Azure", "Docker"
-    ]
-  }
-];
-
-const interests = [
-  "Music & Guitar",
-  "Dance",
-  "Yoga",
-  "Climbing",
-  "Technology",
-  "Board Games",
-  "Game Design"
-];
+import { experience, interests, skillGroups } from "../data/profile";
 ---
 
 <BaseLayout
   title="About"
   description="Learn about Yash Vishwanath, his game development career, technical skills and creative interests."
   currentPage="about"
+  hours={[15.6, 20.4]}
 >
   <div class="about-page container">
 
     <!-- Introduction -->
-    <section class="about-intro">
+    <Bubble as="section" class="about-intro panel">
 
       <div class="intro-text">
         <p class="eyebrow">A LITTLE ABOUT ME</p>
@@ -135,10 +47,10 @@ const interests = [
         />
       </div>
 
-    </section>
+    </Bubble>
 
     <!-- Career Timeline -->
-    <section class="about-section" id="career">
+    <Bubble as="section" class="about-section panel" id="career">
 
       <div class="section-heading">
         <p class="eyebrow">MY JOURNEY</p>
@@ -195,10 +107,10 @@ const interests = [
           </div>
         ))}
       </div>
-    </section>
+    </Bubble>
 
     <!-- Technical Skills -->
-    <section class="about-section" id="skills">
+    <Bubble as="section" class="about-section panel" id="skills">
 
       <div class="section-heading">
         <p class="eyebrow">WHAT I WORK WITH</p>
@@ -219,10 +131,10 @@ const interests = [
         ))}
       </div>
 
-    </section>
+    </Bubble>
 
     <!-- Education -->
-    <section class="about-section" id="education">
+    <Bubble as="section" class="about-section panel" id="education">
 
       <div class="section-heading">
         <p class="eyebrow">EDUCATION & LEARNING</p>
@@ -245,10 +157,10 @@ const interests = [
 
       </div>
 
-    </section>
+    </Bubble>
 
     <!-- Personal Interests -->
-    <section class="about-section" id="interests">
+    <Bubble as="section" class="about-section panel" id="interests">
 
       <div class="section-heading">
         <p class="eyebrow">BEYOND THE CODE</p>
@@ -273,7 +185,7 @@ const interests = [
         </a>
       </p>
 
-    </section>
+    </Bubble>
 
   </div>
 </BaseLayout>
@@ -293,11 +205,14 @@ const interests = [
   /* Introduction */
 
   .about-intro {
+    margin-bottom: 2rem;
+  }
+
+  .about-intro :global(.case) {
     display: grid;
     grid-template-columns: 1.2fr 0.8fr;
     align-items: center;
     gap: 4rem;
-    margin-bottom: 5rem;
   }
 
   .intro-text h1 {
@@ -333,8 +248,8 @@ const interests = [
   /* Sections */
 
   .about-section {
-    scroll-margin-top: 1.5rem;
-    margin-bottom: 5rem;
+    scroll-margin-top: 6rem;
+    margin-bottom: 2rem;
   }
 
   .section-heading {
@@ -374,7 +289,7 @@ const interests = [
   }
 
   .experience-card {
-    background: var(--color-surface);
+    background: var(--color-background);
     border-radius: var(--tile-radius);
     overflow: hidden;
   }
@@ -473,7 +388,7 @@ const interests = [
 
   .skill-group,
   .education-card {
-    background: var(--color-surface);
+    background: var(--color-background);
     padding: 1.5rem;
     border-radius: var(--tile-radius);
   }
@@ -514,7 +429,7 @@ const interests = [
   /* Mobile */
 
   @media (max-width: 700px) {
-    .about-intro {
+    .about-intro :global(.case) {
       grid-template-columns: 1fr;
       gap: 2rem;
     }

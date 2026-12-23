@@ -1,0 +1,349 @@
+/* Glass cases, the newspaper columns they sit in, and the air around them. */
+
+@property --turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  /* A spring that overshoots once and settles */
+  --spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+}
+
+/* ---- The backdrop ---- */
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s;
+  view-transition-name: sky;
+}
+
+.sky[data-ready] {
+  opacity: 1;
+}
+
+/* Until the scene is ready, or where WebGL 2 is missing */
+html {
+  background: linear-gradient(#3f7fc6, #9cc3e8 38%, #fbe6d2 64%, #a9c8e4 80%, #6f9fce) fixed;
+}
+
+::view-transition-group(sky) {
+  animation: none;
+}
+
+::view-transition-old(sky) {
+  display: none;
+}
+
+::view-transition-new(sky) {
+  animation: none;
+}
+
+/* The bubble that was clicked becomes the page's picture */
+::view-transition-group(opened) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+
+/* ---- A bubble ---- */
+
+.bubble {
+  --r: clamp(30px, 4vw, 58px);
+  --rim: 8px;
+
+  /* Where the light sits, -1 to 1. The script moves it with the cursor. */
+  --mx: -0.5;
+  --my: -0.7;
+
+  position: relative;
+  display: block;
+  padding: var(--rim);
+  border-radius: var(--r);
+  color: var(--color-text);
+  text-decoration: none;
+
+  background: linear-gradient(150deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.2) 45%, rgb(255 255 255 / 0.5));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.65),
+    inset 0 2px 5px rgb(255 255 255 / 0.95),
+    inset 0 -7px 14px rgb(120 205 255 / 0.4),
+    0 1px 2px rgb(8 34 60 / 0.12),
+    0 22px 40px -20px rgb(8 34 60 / 0.55);
+}
+
+.case {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--r) - var(--rim));
+  background: rgb(255 255 255 / 0.93);
+}
+
+/* Soap film: a thin ring of colour that turns as the light moves */
+.bubble::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: var(--rim);
+  border-radius: inherit;
+  background: conic-gradient(
+    from calc(var(--turn) + var(--mx) * 70deg),
+    rgb(255 160 214 / 0.75), rgb(255 226 150 / 0.55), rgb(140 255 224 / 0.6),
+    rgb(130 196 255 / 0.8), rgb(202 160 255 / 0.7), rgb(255 160 214 / 0.75)
+  );
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 0.3s, --turn 1.2s var(--spring);
+}
+
+/* The bright window every bubble reflects, over the top of its contents */
+.bubble::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background:
+    radial-gradient(58% 34% at calc(50% + var(--mx) * 34%) calc(50% + var(--my) * 58%), rgb(255 255 255 / 0.5), transparent 72%),
+    radial-gradient(60% 24% at calc(50% - var(--mx) * 34%) 103%, rgb(190 235 255 / 0.5), transparent 75%);
+  pointer-events: none;
+}
+
+/* Reading panels keep the light on the rim, clear of the text */
+.bubble.panel::after {
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  padding: calc(var(--rim) + 4px);
+}
+
+:is(a, button).bubble:is(:hover, :focus-visible),
+.bubble.big {
+  z-index: 5;
+}
+
+:is(a, button).bubble:is(:hover, :focus-visible)::before,
+.bubble.big::before {
+  --turn: 140deg;
+  opacity: 1;
+}
+
+.bubble:focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 9px var(--color-accent), inset 0 2px 5px rgb(255 255 255 / 0.95);
+}
+
+/* Its own layer, so moving it never repaints it. Scaling a layer softens the
+   text, so the swollen one gives its layer up once it has settled. */
+.live main .bubble:not([data-grow="1"]) {
+  will-change: transform;
+}
+
+.live main .bubble.big.settled:not([data-grow="1"]) {
+  will-change: auto;
+}
+
+/* Before the script runs, or with reduced motion, a simple swell stands in */
+html:not(.live) :is(a, button).bubble:is(:hover, :focus-visible) {
+  scale: 1.03;
+}
+
+@supports (corner-shape: squircle) {
+  .bubble {
+    --r: clamp(56px, 8vw, 118px);
+  }
+
+  .bubble,
+  .bubble::before,
+  .bubble::after,
+  .case {
+    corner-shape: squircle;
+  }
+
+  :is(.pill, .round-bubble).bubble,
+  :is(.pill, .round-bubble).bubble::before,
+  :is(.pill, .round-bubble).bubble::after,
+  :is(.pill, .round-bubble) .case {
+    corner-shape: round;
+  }
+}
+
+/* ---- Kinds of bubble ---- */
+
+.panel .case {
+  padding: clamp(1.1rem, 2.4vw, 2rem);
+}
+
+.pill {
+  --r: 999px;
+  --rim: 4px;
+  width: fit-content;
+}
+
+.pill .case {
+  border-radius: 999px;
+  padding: 0.35rem 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Picture on top, name below; the description opens as the bubble swells */
+.card .case {
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.card {
+  aspect-ratio: var(--shape, 1);
+}
+
+.card .art {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(160deg, #d9f3fd, #a9ddf3);
+}
+
+.card .art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+
+  /* Slides behind the glass, against the cursor */
+  scale: 1.12;
+  translate: calc(var(--lean-x, 0) * -4%) calc(var(--lean-y, 0) * -4%);
+}
+
+/* Zoomed far enough to push a video still's black bars out of frame */
+.card .art .barred {
+  scale: 1.42;
+}
+
+.card .words {
+  padding: 0.6rem 1.4rem 1rem;
+}
+
+.card .name {
+  display: block;
+  font-size: clamp(0.9rem, 7cqi, 1.15rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.card .kind {
+  display: block;
+  color: var(--color-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.card .more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.45s cubic-bezier(0.3, 1.2, 0.4, 1), opacity 0.25s;
+}
+
+.card .more > * {
+  min-height: 0;
+  overflow: hidden;
+  margin-top: 0.3rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.card:is(:hover, :focus-visible, .big) .more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* No room for a paragraph in a small bubble */
+@container (max-width: 210px) {
+  .card .more {
+    display: none;
+  }
+
+  .card .words {
+    padding: 0.4rem 0.7rem 0.55rem;
+  }
+}
+
+/* ---- Newspaper columns ---- */
+
+.columns {
+  --gap: clamp(1rem, 2vw, 1.75rem);
+  columns: var(--count, 3);
+  column-gap: var(--gap);
+}
+
+.columns > * {
+  break-inside: avoid;
+  margin: 0 0 var(--gap);
+}
+
+/* ---- Small bubbles rising through the page ---- */
+
+.fizz {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fizz i {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  width: var(--size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.95) 0 7%, transparent 13%),
+    radial-gradient(circle at 68% 76%, rgb(255 255 255 / 0.5) 0 4%, transparent 12%),
+    radial-gradient(circle, transparent 52%, rgb(255 190 232 / 0.35) 62%, rgb(150 226 255 / 0.55) 68%, rgb(255 255 255 / 0.75) 70.5%, transparent 71.5%);
+  will-change: transform;
+}
+
+.fizz i.popped {
+  opacity: 0;
+  scale: 1.5;
+  transition: scale 0.16s ease-out, opacity 0.16s;
+}
+
+/* ---- Scroll-driven entrances ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Each bubble is blown up as it comes into view */
+    .columns > .bubble,
+    .cluster > .bubble {
+      animation: inflate linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+@keyframes inflate {
+  from {
+    scale: 0.55;
+    opacity: 0;
+  }
+
+  70% {
+    scale: 1.04;
+    opacity: 1;
+  }
+}

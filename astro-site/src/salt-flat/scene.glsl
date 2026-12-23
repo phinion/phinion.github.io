@@ -4,7 +4,8 @@ uniform sampler3D uNoise;
 uniform sampler2D uClouds;
 uniform vec3 uMoonDir, uLight, uSunDisc;
 uniform vec2 uSize;
-uniform float uStars, uMoon, uTurn, uSeconds;
+uniform float uStars, uMoon, uTurn, uSeconds, uTravel;
+uniform vec4 uRipples[12]; // where on the ground, age in seconds, size
 in vec2 vUv;
 out vec4 outColor;
 
@@ -69,7 +70,7 @@ vec3 sky(vec2 at, float pixel, float mirror) {
   if (uMoon > 0.001) c += moonDisc(d, pixel) * uMoon;
   float away = length(d - uSunDir);
   c += uSunDisc * (smoothstep(0.0215 + pixel, 0.0215 - pixel, away) * vec3(6.0, 9.0, 12.0) + exp(-away * 30.0) * 0.5);
-  vec4 cloud = texture(uClouds, vec2(at.x, at.y / (1.0 - GROUND)));
+  vec4 cloud = texture(uClouds, vec2(at.x, min(at.y / SKY, 0.999)));
   c = c * cloud.a + cloud.rgb;
 
   // Light smeared toward the viewer by ripples too fine to see.
@@ -77,7 +78,7 @@ vec3 sky(vec2 at, float pixel, float mirror) {
     vec3 l = uMoon > 0.001 ? uMoonDir : uSunDir;
     vec2 gap = vec2(d.x / d.z - l.x / l.z, (d.y - l.y) * 0.2);
     float path = exp(-dot(gap, gap) * 500.0) * smoothstep(-0.03, 0.05, l.y) * smoothstep(0.75, 0.3, l.y);
-    c += uLight * path * 0.10 * mirror * (0.3 + 0.7 * cloud.a);
+    c += uLight * path * 0.26 * mirror * (0.3 + 0.7 * cloud.a);
   }
   return c;
 }
@@ -95,8 +96,10 @@ float crust(vec2 p) {
   return b - a;
 }
 
-float wave(vec2 p, float layer) {
-  return textureLod(uNoise, vec3(p, layer), 0.0).a - 0.5;
+// Reads coarser noise as the ground recedes, so far waves melt into a mirror.
+// `foot` is metres per pixel; waves here average about a tenth of a tile per metre.
+float wave(vec2 p, float layer, float foot) {
+  return textureLod(uNoise, vec3(p, layer), log2(max(foot * 13.0, 1.0))).a - 0.5;
 }
 
 vec3 display(vec3 c) {
@@ -110,7 +113,7 @@ vec3 display(vec3 c) {
 }
 
 void main() {
-  float y = vUv.y - GROUND;
+  float y = vUv.y - uGround;
   float pixel = LENS / uSize.y;
   vec3 c;
   if (y >= 0.0) {
@@ -119,15 +122,33 @@ void main() {
     float down = -y * LENS;
     float reachM = 1.6 / max(down, 1e-4);
     vec2 ground = vec2((vUv.x - 0.5) * uAspect * LENS, 1.0) * reachM;
-    // A breath of wind: long, slow undulations, calmest toward the horizon.
-    float close = smoothstep(0.0, 0.22, down);
-    vec2 w = ground * 0.035;
-    float t = uSeconds * 0.0035;
-    float breeze = smoothstep(0.4, 0.65, textureLod(uNoise, vec3(ground * 0.006 + t * 0.4, 0.15), 0.0).a);
-    vec2 bend = vec2(wave(w + vec2(t, t * 0.6), t), wave(w * 1.7 - vec2(t * 0.8, t), 0.4 + t));
-    bend *= vec2(0.006, 0.016) * close * (0.35 + 0.65 * breeze);
+    // Moving water: a slow current that folds the finer waves as it carries
+    // them, stirred up in patches where gusts cross the flat.
+    float close = smoothstep(0.0, 0.2, down);
+    float foot = pixel * reachM * reachM / 1.6; // metres of ground per pixel
+    vec2 flow = ground + vec2(uSeconds * 0.5, uSeconds * 0.9 + uTravel);
+    float t = uSeconds * 0.034;
+    vec2 fold = vec2(wave(flow * 0.012, t * 0.5, foot), wave(flow * 0.012 + 0.37, 0.5 + t * 0.5, foot));
+    vec2 w = flow * 0.034 + fold * 0.55;
+    float gust = smoothstep(0.38, 0.62, wave(flow * 0.007 + vec2(t * 0.5, 0.0), 0.15, foot) + 0.5);
+    vec2 bend = vec2(wave(w, t, foot), wave(w * 1.3 + 0.4, 0.4 + t, foot));
+    bend += 0.55 * vec2(wave(w * 2.9 - t * 1.6, t * 1.4, foot), wave(w * 3.3 + t, 0.7 - t * 1.4, foot));
+    bend += 0.3 * gust * vec2(wave(w * 8.1 + t * 3.0, t * 2.0, foot), wave(w * 8.7 - t * 3.0, 0.2 + t * 2.0, foot));
+    bend *= vec2(0.045, 0.13) * close * (0.5 + 0.8 * gust);
+    float crest = bend.y * 2.2; // slopes tipped toward the horizon catch its light
+    for (int i = 0; i < 12; i++) {
+      vec4 drop = uRipples[i];
+      if (drop.w <= 0.0) continue;
+      vec2 out_ = (ground - drop.xy) / drop.w;
+      float r = length(out_), front = r - drop.z * 0.5;
+      float ring = sin(front * 26.0) * exp(-front * front * 26.0) * exp(-drop.z * 1.25);
+      ring *= smoothstep(0.0, 0.1, down);
+      bend += out_ / max(r, 0.05) * ring * vec2(0.03, 0.07);
+      crest += ring * 0.42;
+    }
     vec2 at = vec2(vUv.x + bend.x / uAspect, abs(-y + bend.y));
     c = sky(at, pixel, 1.0);
+    c = max(c + crest * (uHorizon * 0.55 + uLight * 0.12 + c * 0.35), c * 0.45);
 
     // Looking more steeply into the film, a little of the salt shows through.
     float steep = smoothstep(0.02, 0.46, down);

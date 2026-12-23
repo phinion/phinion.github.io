@@ -1,0 +1,47 @@
+---
+// Pauses the moving background and the drifting bubbles.
+---
+
+<button class="motion-toggle" type="button" aria-pressed="false" aria-label="Pause background motion" title="Pause background motion">
+  <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true">
+    <path class="pause" d="M2.5 1.5h2.4v9H2.5zM7.1 1.5h2.4v9H7.1z" />
+    <path class="play" d="M3 1.2 10.4 6 3 10.8z" />
+  </svg>
+</button>
+
+<style>
+  .motion-toggle {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: rgb(255 255 255 / 0.75);
+    border: 0;
+    border-radius: 50%;
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+
+  .motion-toggle:hover {
+    background: var(--white);
+    color: var(--color-accent);
+  }
+
+  svg {
+    fill: currentColor;
+  }
+
+  .motion-toggle[aria-pressed="false"] .play,
+  .motion-toggle[aria-pressed="true"] .pause {
+    display: none;
+  }
+
+  /* Nothing moves by itself then, so there is nothing to pause */
+  @media (prefers-reduced-motion: reduce) {
+    .motion-toggle {
+      display: none;
+    }
+  }
+</style>

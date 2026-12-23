@@ -1,4 +1,6 @@
 ---
+import MotionToggle from "./MotionToggle.astro";
+
 interface Props {
   currentPage?: string;
 }
@@ -44,13 +46,18 @@ const links = [
       </ul>
     </nav>
 
+    <MotionToggle />
+
   </div>
 </header>
 
 <style>
   .site-header {
-    background: var(--color-bar);
-    border-bottom: 3px solid var(--color-highlight);
+    position: sticky;
+    top: 0.75rem;
+    z-index: 10;
+    margin-top: 0.75rem;
+    view-transition-name: bar;
   }
 
   .header-content {
@@ -58,8 +65,18 @@ const links = [
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.75rem 2rem;
-    padding: 1rem 0;
+    gap: 0.5rem 1rem;
+    padding: 0.5rem 0.6rem;
+    background: linear-gradient(rgb(255 255 255 / 0.92), rgb(226 240 247 / 0.88));
+    border-radius: 34px;
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 0.9),
+      0 0 0 2px rgb(53 182 220 / 0.45),
+      0 16px 30px -16px rgb(8 34 60 / 0.55);
+  }
+
+  nav {
+    margin-left: auto;
   }
 
   nav ul {
@@ -84,12 +101,17 @@ const links = [
   }
 
   nav a.active {
-    background: var(--color-surface);
+    background: var(--aqua-pale);
     color: var(--color-accent);
   }
 
   @media (max-width: 560px) {
+    .header-content {
+      justify-content: space-between;
+    }
+
     nav {
+      order: 3;
       width: 100%;
     }
 

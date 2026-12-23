@@ -33,7 +33,6 @@ html {
 
 body {
   margin: 0;
-  background: var(--color-background);
   color: var(--color-text);
   font-family: "Trebuchet MS", system-ui, sans-serif;
   font-size: 16px;
@@ -48,6 +47,13 @@ body {
 
 main {
   flex: 1;
+
+  /* Swollen bubbles rise over each other, but not over the bars */
+  position: relative;
+  z-index: 0;
+
+  /* A swell at the edge of a phone must not widen the page */
+  overflow-x: clip;
 }
 
 /* General layout */
@@ -92,10 +98,12 @@ a {
   color: var(--color-text);
   font-weight: 700;
   text-decoration: none;
+  transition: scale 0.5s var(--spring), border-color 0.2s;
 }
 
 .menu-button:hover {
   border-color: var(--color-highlight);
+  scale: 1.06;
 }
 
 .menu-button svg {

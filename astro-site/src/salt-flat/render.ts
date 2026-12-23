@@ -12,7 +12,20 @@ void main() {
 }`;
 
 const NOISE = 128;
-const SKY_SHARE = 0.64; // 1 - GROUND in sky.glsl
+const SKY_SHARE = 0.7; // SKY in sky.glsl
+const WIND_SECONDS = 90; // for the clouds to blow through one tile of noise
+
+/** Where a drop landed on the ground in metres, its age in seconds, and its size. */
+export type Ripple = [x: number, z: number, age: number, size: number];
+export const RIPPLES = 12;
+
+export type View = {
+  /** Share of the screen below the horizon, from 0.3 to 0.65. */
+  ground?: number;
+  /** Metres moved forward over the flat. */
+  travel?: number;
+  ripples?: Ripple[];
+};
 
 /** Cloud buffer height in pixels, march steps, and the device pixel ratio cap. */
 const QUALITY = [
@@ -24,7 +37,8 @@ const QUALITY = [
 
 type Program = { id: WebGLProgram; at: Map<string, WebGLUniformLocation> };
 
-export function createRenderer(canvas: HTMLCanvasElement) {
+/** `startTier` picks where in QUALITY to begin; it only ever steps down. */
+export function createRenderer(canvas: HTMLCanvasElement, startTier = 0) {
   const context = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false });
   if (!context || !context.getExtension('EXT_color_buffer_float')) return null;
   const gl = context;
@@ -90,7 +104,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
   gl.activeTexture(gl.TEXTURE1);
   let buffers: WebGLTexture[] = [];
   let cloudSize = [0, 0];
-  let tier = matchMedia('(pointer: coarse)').matches ? 1 : 0;
+  let tier = Math.min(startTier + Number(matchMedia('(pointer: coarse)').matches), QUALITY.length - 1);
   let averaged = 0;
   let frames = 0;
   let lastDay = -1;
@@ -122,21 +136,23 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     });
   }
 
-  function draw(day: number, seconds: number) {
+  const drops = new Float32Array(RIPPLES * 4);
+
+  function draw(day: number, seconds: number, { ground = 0.36, travel = 0, ripples = [] }: View = {}) {
     resize();
     const aspect = canvas.width / canvas.height;
     const light = lightAt(day * 24, aspect);
     const common = {
       uZenith: light.zenith, uMid: light.mid, uHorizon: light.horizon, uGlow: light.glow,
       uAmbient: light.ambient, uLight: light.light, uSunDir: light.sun,
-      uAspect: aspect,
+      uAspect: aspect, uGround: ground,
     };
 
-    // Start the average again after a jump; let it run long while held still.
+    // Start the average again after a jump. Kept short, as the clouds are moving.
     const moved = Math.min(Math.abs(day - lastDay), 1 - Math.abs(day - lastDay));
     lastDay = day;
-    if (moved > 0.0008) averaged = 0;
-    averaged = Math.min(averaged + 1, moved === 0 ? 48 : 14);
+    if (moved > 0.02) averaged = 0;
+    averaged = Math.min(averaged + 1, 10);
 
     const [previous, next] = buffers;
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
@@ -146,7 +162,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     gl.useProgram(cloudPass.id);
     gl.uniform1i(cloudPass.at.get('uHistory')!, 1);
     set(cloudPass, {
-      ...common, uLightDir: light.lightDir, uDay: day, uCover: light.cover,
+      ...common, uLightDir: light.lightDir, uWind: (seconds / WIND_SECONDS) % 1, uCover: light.cover,
       uFrame: frames++, uBlend: 1 / averaged, uSteps: QUALITY[tier].steps,
     });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -159,8 +175,11 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     gl.uniform1i(scenePass.at.get('uClouds')!, 1);
     set(scenePass, {
       ...common, uMoonDir: light.moon, uSunDisc: light.disc, uSize: [canvas.width, canvas.height],
-      uStars: light.stars, uMoon: light.moonlight, uTurn: light.turn, uSeconds: seconds,
+      uStars: light.stars, uMoon: light.moonlight, uTurn: light.turn, uSeconds: seconds, uTravel: travel,
     });
+    drops.fill(0);
+    ripples.slice(-RIPPLES).forEach((ripple, i) => drops.set(ripple, i * 4));
+    gl.uniform4fv(scenePass.at.get('uRipples[0]')!, drops);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

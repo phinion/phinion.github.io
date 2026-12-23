@@ -1,50 +1,19 @@
 ---
+import Bubble from "../components/Bubble.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-
-const email = "yashvishwanath@yahoo.com";
-
-const links = [
-  {
-    title: "Email",
-    description: "Send me a message",
-    icon: "✉️",
-    href: `mailto:${email}`,
-    external: false
-  },
-  {
-    title: "GitHub",
-    description: "Explore my code and projects",
-    icon: "💻",
-    href: "https://github.com/phinion",
-    external: true
-  },
-  {
-    title: "LinkedIn",
-    description: "Connect with me professionally",
-    icon: "🔗",
-    href: "https://www.linkedin.com/in/yash-vishwanath/",
-    external: true
-  },
-  {
-    title: "Download CV",
-    description: "View my experience and technical skills",
-    icon: "📄",
-    href: "/files/Yash-Vishwanath-CV.pdf",
-    external: false,
-    download: true
-  }
-];
+import { contactLinks as links, email } from "../data/profile";
 ---
 
 <BaseLayout
   title="Contact"
   description="Get in touch with Yash Vishwanath."
   currentPage="contact"
+  hours={[5.7, 8.5]}
 >
   <section class="contact-page container">
 
     <!-- Introduction -->
-    <div class="contact-intro">
+    <Bubble class="contact-intro panel">
       <p class="eyebrow">GET IN TOUCH</p>
 
       <h1>Let's connect.</h1>
@@ -57,14 +26,15 @@ const links = [
       <p>
         You can find me through any of the links below.
       </p>
-    </div>
+    </Bubble>
 
     <!-- Contact links -->
     <div class="contact-grid">
       {links.map((link) => (
-        <a
+        <Bubble
           href={link.href}
-          class="contact-card"
+          class="contact-card panel"
+          grow={1.14}
           target={link.external ? "_blank" : undefined}
           rel={link.external ? "noopener noreferrer" : undefined}
           download={link.download ? "" : undefined}
@@ -82,12 +52,12 @@ const links = [
           <span class="card-arrow" aria-hidden="true">
             {link.download ? "↓" : "↗"}
           </span>
-        </a>
+        </Bubble>
       ))}
     </div>
 
     <!-- Additional message -->
-    <div class="contact-footer">
+    <Bubble class="contact-footer panel">
       <h2>Let's make something cool.</h2>
 
       <p>
@@ -98,7 +68,7 @@ const links = [
       <a href={`mailto:${email}`} class="email-button">
         Send an Email →
       </a>
-    </div>
+    </Bubble>
 
   </section>
 </BaseLayout>
@@ -142,28 +112,10 @@ const links = [
     gap: 1.5rem;
   }
 
-  .contact-card {
+  .contact-card :global(.case) {
     display: flex;
     flex-direction: column;
-    min-height: 190px;
-
-    padding: 1.5rem;
-    border-radius: var(--tile-radius);
-
-    background: var(--color-surface);
-    border: var(--tile-border);
-
-    color: var(--color-text);
-    text-decoration: none;
-
-    transition:
-      transform 0.2s ease,
-      border-color 0.2s ease;
-  }
-
-  .contact-card:hover {
-    transform: translateY(-4px);
-    border-color: var(--color-accent);
+    min-height: 175px;
   }
 
   .card-heading {
@@ -198,11 +150,6 @@ const links = [
 
   .contact-footer {
     margin-top: 5rem;
-    padding: 3rem 2rem;
-
-    background: var(--color-surface);
-    border-radius: var(--tile-radius);
-
     text-align: center;
   }
 
@@ -242,17 +189,7 @@ const links = [
 
     .contact-footer {
       margin-top: 3rem;
-      padding: 2rem 1rem;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .contact-card {
-      transition: none;
-    }
-
-    .contact-card:hover {
-      transform: none;
-    }
-  }
 </style>

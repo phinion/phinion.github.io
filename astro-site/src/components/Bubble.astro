@@ -1,0 +1,20 @@
+---
+// A glass case. Whatever goes inside sits in its own rounded panel behind a
+// clear, light-catching rim. Styles are in public/css/bubbles.css and the
+// movement is in src/scripts/bubbles.ts.
+interface Props {
+  href?: string;
+  as?: string;
+  /** How far it swells under the cursor. 1 keeps it still. */
+  grow?: number;
+  class?: string;
+  [attribute: string]: unknown;
+}
+
+const { href, as, grow = 1, class: className, ...rest } = Astro.props;
+const Tag = (as ?? (href ? "a" : "div")) as "div";
+---
+
+<Tag class:list={["bubble", className]} data-grow={grow} {...{ href }} {...rest}>
+  <div class="case"><slot /></div>
+</Tag>

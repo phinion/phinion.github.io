@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import Bubble from "../../components/Bubble.astro";
 import { getCollection } from "astro:content";
 
 // Get published articles only.
@@ -37,9 +38,11 @@ function formatDate(date: Date): string {
   title="Blog"
   description="Devlogs, technical articles and creative thoughts."
   currentPage="blog"
+  hours={[17, 20.2]}
 >
   <section class="blog-page container">
 
+    <Bubble class="panel">
     <div class="blog-intro">
       <h1>My Blog</h1>
 
@@ -71,12 +74,15 @@ function formatDate(date: Date): string {
     <p id="blog-count" aria-live="polite">
       {sortedPosts.length} articles
     </p>
+    </Bubble>
 
     <div class="blog-grid">
 
       {sortedPosts.map((post) => (
-        <article
-          class="blog-card"
+        <Bubble
+          as="article"
+          class="blog-card panel"
+          grow={1.04}
           data-category={post.data.category}
           data-tags={JSON.stringify(post.data.tags)}
         >
@@ -127,7 +133,7 @@ function formatDate(date: Date): string {
             </a>
 
           </div>
-        </article>
+        </Bubble>
       ))}
 
     </div>
@@ -147,6 +153,9 @@ function formatDate(date: Date): string {
 
 
 <script>
+  function setUp() {
+  if (!document.querySelector("#blog-categories")) return;
+
   const categoryButtons =
     document.querySelectorAll<HTMLButtonElement>(
       "#blog-categories button"
@@ -212,11 +221,15 @@ function formatDate(date: Date): string {
   });
 
   updateArticles();
+  }
+
+  // Also runs when the visitor arrives from another page of the site.
+  document.addEventListener("astro:page-load", setUp);
 </script>
 
 <style>
   .blog-page {
-    padding: 3rem 1.5rem 5rem;
+    padding: 2.5rem 0 5rem;
   }
 
   .blog-intro {
@@ -288,22 +301,7 @@ function formatDate(date: Date): string {
       repeat(auto-fit, minmax(min(100%, 300px), 1fr));
 
     gap: 1.5rem;
-  }
-
-  .blog-card {
-    display: flex;
-    flex-direction: column;
-
-    background: var(--color-surface);
-    border: var(--tile-border);
-    border-radius: var(--tile-radius);
-    overflow: hidden;
-
-    transition: transform 0.2s ease;
-  }
-
-  .blog-card:hover {
-    transform: translateY(-3px);
+    margin-top: 2rem;
   }
 
   .blog-card > img {
@@ -316,8 +314,7 @@ function formatDate(date: Date): string {
   .blog-card-content {
     display: flex;
     flex-direction: column;
-    flex: 1;
-    padding: 1.5rem;
+    height: 100%;
   }
 
   .post-meta {
@@ -394,18 +391,13 @@ function formatDate(date: Date): string {
 
   @media (max-width: 600px) {
     .blog-page {
-      padding: 2rem 1rem 4rem;
+      padding: 1.5rem 0 4rem;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .blog-card,
     .filter-group button {
       transition: none;
-    }
-
-    .blog-card:hover {
-      transform: none;
     }
   }
 </style>

@@ -4,7 +4,7 @@ uniform sampler3D uNoise;
 uniform sampler2D uHistory;
 uniform vec3 uLightDir, uLight;
 uniform vec2 uSize;
-uniform float uDay;      // 0..1 through the loop
+uniform float uWind;     // 0..1, how far the air has blown through one tile
 uniform float uCover;
 uniform float uFrame;
 uniform float uBlend;    // share of this frame in the running average
@@ -21,18 +21,18 @@ float remap(float v, float a, float b) { return clamp((v - a) / (b - a), 0.0, 1.
 
 float altitude(vec3 p) { return p.y + dot(p.xz, p.xz) / (2.0 * EARTH); }
 
-// Every offset moves a whole number of tiles (or a full circle) per day, so the
-// last moment of the loop meets the first.
+// Every offset moves a whole number of tiles (or a full circle) per turn of the
+// wind, so it wraps without a seam. The climb through y is what makes them boil.
 vec3 shapeSpace(vec3 p) {
   const mat2 turn = mat2(0.891, 0.454, -0.454, 0.891);
   p.xz = turn * p.xz;
-  return p / TILE + vec3(-uDay, -uDay, 0.0);
+  return p / TILE + vec3(-uWind, -uWind, 0.0);
 }
 
 float cloud(vec3 p, bool detailed) {
   float h = (altitude(p) - BASE) / (TOP - BASE);
   if (h <= 0.0 || h >= 1.0) return 0.0;
-  vec2 orbit = 0.07 * vec2(cos(uDay * 2.0 * PI), sin(uDay * 2.0 * PI));
+  vec2 orbit = 0.07 * vec2(cos(uWind * 2.0 * PI), sin(uWind * 2.0 * PI));
   vec2 region = p.xz / 38.0 + orbit;
   float weather = textureLod(uNoise, vec3(region, 0.31), 1.0).a;
   float cover = clamp(uCover + (weather - 0.5) * 1.7, 0.0, 1.0);
@@ -44,9 +44,9 @@ float cloud(vec3 p, bool detailed) {
   if (d <= 0.0 || profile <= 0.0) return 0.0;
   d = min(d * 5.0, 1.0);
   if (detailed) {
-    vec4 n = textureLod(uNoise, q * 5.0 + vec3(0.0, -uDay * 2.0, 0.0), 0.0);
+    vec4 n = textureLod(uNoise, q * 5.0 + vec3(0.0, -uWind * 2.0, 0.0), 0.0);
     float edge = mix(1.0 - n.g, n.g, clamp(h * 5.0, 0.0, 1.0)) * 0.65 + n.b * 0.35;
-    float fine = textureLod(uNoise, q * 14.0 + vec3(0.0, -uDay * 4.0, 0.0), 0.0).g;
+    float fine = textureLod(uNoise, q * 14.0 + vec3(0.0, -uWind * 4.0, 0.0), 0.0).g;
     d = remap(d, (1.0 - edge) * 0.7 + (1.0 - fine) * 0.2, 1.0);
   }
   return d * smoothstep(0.0, 0.1, h);
@@ -73,7 +73,7 @@ float reach(vec3 d, float h) {
 }
 
 vec4 render(vec2 uv) {
-  vec3 d = viewDir(uv.x, uv.y * (1.0 - GROUND));
+  vec3 d = viewDir(uv.x, uv.y * SKY);
   vec3 air = clearSky(d);
   float toLight = dot(d, uLightDir);
   vec3 sum = vec3(0.0);
@@ -112,7 +112,7 @@ vec4 render(vec2 uv) {
   if (through > 0.02 && d.y > 0.02) {
     vec2 q = d.xz * (8.0 / (d.y + 0.05));
     q = mat2(0.94, 0.34, -0.34, 0.94) * q;
-    vec2 drift = vec2(uDay, 0.0);
+    vec2 drift = vec2(uWind, 0.0);
     float broad = textureLod(uNoise, vec3(q / 95.0 - drift, 0.7), 0.0).a;
     float fibre = textureLod(uNoise, vec3(q * vec2(0.016, 0.034) - drift + broad * 0.22, 0.2), 0.0).a;
     float wisp = textureLod(uNoise, vec3(q * vec2(0.07, 0.115) - drift * 2.0 + fibre * 0.35, 0.5), 0.0).a;

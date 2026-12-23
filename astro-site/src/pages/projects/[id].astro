@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import Bubble from "../../components/Bubble.astro";
 import YouTubeEmbed from "../../components/YouTubeEmbed.astro";
 import ProjectMediaGallery from "../../components/ProjectMediaGallery.astro";
 import UnityWebGLPlayer from "../../components/UnityWebGLPlayer.astro";
@@ -64,8 +65,10 @@ function formatDate(date: Date): string {
   title={title}
   description={description}
   currentPage="projects"
+  hours={[8.4, 18.6]}
 >
   <article class="project-page container">
+  <Bubble class="panel">
 
     <a class="back-link" href="/projects/">
       ← Back to Projects
@@ -100,6 +103,7 @@ function formatDate(date: Date): string {
     {(youtubeUrl || image) && (
       <section
         class="project-media"
+        style="view-transition-name: opened"
         aria-label="Project media"
       >
         {youtubeUrl ? (
@@ -190,6 +194,7 @@ function formatDate(date: Date): string {
       </section>
     )}
 
+  </Bubble>
   </article>
 </BaseLayout>
 
@@ -197,7 +202,7 @@ function formatDate(date: Date): string {
   .project-page {
     max-width: 960px;
     margin: 0 auto;
-    padding: 3rem 1.5rem 5rem;
+    padding: 2.5rem 0 5rem;
     color: var(--color-text);
   }
 
@@ -264,7 +269,7 @@ function formatDate(date: Date): string {
   }
 
   .feature-tag {
-    background: var(--color-surface);
+    background: var(--color-background);
     color: var(--color-text-muted);
   }
 
@@ -277,7 +282,7 @@ function formatDate(date: Date): string {
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 8px;
+    border-radius: 22px;
   }
 
   .project-links {
@@ -431,7 +436,7 @@ function formatDate(date: Date): string {
 
   @media (max-width: 600px) {
     .project-page {
-      padding: 2rem 1rem 4rem;
+      padding: 1.5rem 0 4rem;
     }
 
     .related-post {

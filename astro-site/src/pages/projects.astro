@@ -2,6 +2,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ProjectCard from "../components/ProjectCard.astro";
+import Bubble from "../components/Bubble.astro";
+import { thumbnail } from "../data/thumbnail";
 import { getCollection } from "astro:content";
 
 const projects = await getCollection("projects");
@@ -27,15 +29,19 @@ const types = [
   { value: "software", label: "Software" },
   { value: "other", label: "Other" }
 ];
+
+const shapes = [0.86, 1.1, 0.95, 1.22];
 ---
 
 <BaseLayout
   title="Projects"
   description="Games, software and creative projects."
   currentPage="projects"
+  hours={[8.4, 18.6]}
 >
   <section class="projects-page container">
 
+    <Bubble class="panel intro">
     <h1>My Projects</h1>
     <p>
       Explore the games, software and creative
@@ -85,11 +91,12 @@ const types = [
 
     </div>
 
-    <!-- Project gallery -->
     <p id="project-count" aria-live="polite"></p>
+    </Bubble>
 
-    <div class="project-grid">
-      {sortedProjects.map((project) => (
+    <!-- Project gallery -->
+    <div class="project-grid columns">
+      {sortedProjects.map((project, i) => (
         <div
           class="project-item"
           data-category={project.data.category}
@@ -101,10 +108,9 @@ const types = [
             title={project.data.title}
             description={project.data.description}
             category={project.data.category}
-            technologies={project.data.technologies}
-            image={project.data.image}
-            youtubeUrl={project.data.youtubeUrl}
+            image={thumbnail(project.data)}
             link={`/projects/${project.id}/`}
+            shape={shapes[i % shapes.length]}
           />
         </div>
       ))}
@@ -118,6 +124,9 @@ const types = [
 </BaseLayout>
 
 <script>
+  function setUp() {
+  if (!document.querySelector("#category-filters")) return;
+
   const categoryButtons =
     document.querySelectorAll<HTMLButtonElement>(
       "#category-filters button"
@@ -241,6 +250,10 @@ const types = [
   sortSelect?.addEventListener("change", sortProjects);
 
   updateProjects();
+  }
+
+  // Also runs when the visitor arrives from another page of the site.
+  document.addEventListener("astro:page-load", setUp);
 </script>
 
 <style>
@@ -293,11 +306,22 @@ const types = [
   }
 
   .project-grid {
-    display: grid;
-    grid-template-columns:
-      repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-    gap: 1.5rem;
-    margin-top: 2rem;
+    --count: 4;
+    margin-top: 5rem;
+    padding-bottom: 5rem;
+  }
+
+  @media (max-width: 1000px) {
+    .project-grid {
+      --count: 3;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .project-grid {
+      --count: 2;
+      margin-top: 2rem;
+    }
   }
 
   .project-item {

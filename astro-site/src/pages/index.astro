@@ -1,49 +1,55 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Bubble from "../components/Bubble.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import { contactLinks, experience, skillGroups } from "../data/profile";
+import { thumbnail } from "../data/thumbnail";
 import { getCollection } from "astro:content";
 
-// Featured projects
-const featuredProjects = (
-  await getCollection("projects")
-)
-  .filter((project) => project.data.featured)
-  .sort((a, b) =>
-    a.data.title.localeCompare(b.data.title)
-  )
-  .slice(0, 3);
+// Featured projects lead, then everything else, newest first.
+const projects = (await getCollection("projects")).sort(
+  (a, b) =>
+    Number(b.data.featured) - Number(a.data.featured) ||
+    (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0)
+);
 
-// Latest published blog post
-const [latestPost] = (
-  await getCollection(
-    "blog",
-    ({ data }) => !data.draft
-  )
-)
-  .sort((a, b) =>
-    b.data.pubDate.getTime() -
-    a.data.pubDate.getTime()
+const posts = (
+  await getCollection("blog", ({ data }) => !data.draft)
+).sort(
+  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
+);
+const [lead, ...otherPosts] = posts;
+
+// The opening of the newest post, as plain paragraphs for the front page.
+const opening = (lead?.body ?? "")
+  .split(/\r?\n\s*\r?\n/)
+  .map((block) => block.trim())
+  .filter((block) => /^[A-Za-z"'“]/.test(block))
+  .slice(0, 5)
+  .map((block) =>
+    block.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "")
   );
 
-// A channel shows a picture, an icon (24x24 path data) or a line of text.
-interface Channel {
-  label: string;
-  href: string;
-  image?: string;
-  icon?: string;
-  text?: string;
+function formatDate(date: Date): string {
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC"
+  });
 }
 
-const channels: Channel[] = [
+const featuredShape = 0.82;
+const shapes = [1.12, 0.92, 1.28, 1];
+
+// The front page channels. Icons are 24x24 path data.
+const channels = [
   {
     label: "Projects",
     href: "/projects/",
     icon: "M7 7h10q5 0 5 8 0 4-3 3l-4-4H9l-4 4q-3 1-3-3 0-8 5-8ZM6 10.5h4M8 8.5v4M16 10.5h.1"
   },
-  {
-    label: "About",
-    href: "/about/",
-    image: "/img/me-square.jpg"
-  },
+  { label: "About", href: "/about/", image: "/img/me-square.jpg" },
   {
     label: "Blog",
     href: "/blog/",
@@ -53,251 +59,556 @@ const channels: Channel[] = [
     label: "Contact",
     href: "/contact/",
     icon: "M4 4h16v12h-9l-5 4v-4H4ZM8 8.5h8M8 11.5h5"
-  },
-  ...featuredProjects.map((project) => ({
-    label: project.data.title,
-    href: `/projects/${project.id}/`,
-    image: project.data.image
-  })),
-  ...(latestPost
-    ? [{
-        label: "Latest Post",
-        href: `/blog/${latestPost.id}/`,
-        text: latestPost.data.title
-      }]
-    : []),
-  {
-    label: "Career",
-    href: "/about/#career",
-    icon: "M3 8h18v12H3ZM9 8V4h6v4M3 13h18M12 12v2.5"
-  },
-  {
-    label: "Skills",
-    href: "/about/#skills",
-    icon: "M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"
   }
 ];
-
-// Unused slots stay visible, so the menu always reads as a full 4 x 3 grid.
-const emptySlots = Math.max(0, 12 - channels.length);
 ---
 
 <BaseLayout
   title="Home"
   description="Games, software and creative projects by Yash Vishwanath."
   currentPage="home"
+  hours={[7.2, 21.2]}
 >
-  <div class="home">
+  <div class="paper">
 
-    <div class="intro">
-      <h1>Hey, I'm Yash. I make games & cool stuff.</h1>
-      <p>Games Software Engineer</p>
-    </div>
+    <!-- Front page -->
+    <section class="front">
 
-    <nav aria-label="Main menu">
-      <ul class="channels">
+      <Bubble class="panel masthead">
+        <p class="nameplate">
+          <strong>Phinion</strong>
+          <span>Games Software Engineer</span>
+        </p>
+        <h1>Hey, I'm Yash. I make games & cool stuff.</h1>
+        <p class="standfirst">
+          I'm a game developer and software engineer
+          who loves building interactive experiences,
+          solving interesting problems and experimenting
+          with creative ideas.
+        </p>
+      </Bubble>
 
+      <nav class="channels" aria-label="Main menu">
         {channels.map((channel) => (
-          <li>
-            <a class="channel" href={channel.href}>
-              <span class="art">
-                {channel.image ? (
-                  <img src={channel.image} alt="" />
-                ) : channel.icon ? (
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d={channel.icon} />
-                  </svg>
-                ) : (
-                  <span class="text">{channel.text}</span>
-                )}
-              </span>
+          <Bubble class="card" href={channel.href} grow={1.2} style="--shape:auto">
+            <span class="art">
+              {channel.image ? (
+                <img src={channel.image} alt="" />
+              ) : (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={channel.icon} />
+                </svg>
+              )}
+            </span>
+            <span class="words"><span class="name">{channel.label}</span></span>
+          </Bubble>
+        ))}
+      </nav>
 
-              <span class="label">{channel.label}</span>
-            </a>
-          </li>
+    </section>
+
+    <!-- Projects -->
+    <section class="spread" id="projects">
+
+      <header>
+        <Bubble class="panel">
+          <p class="eyebrow">My work</p>
+          <h2>Projects</h2>
+          <p>Some of the games and projects I've worked on.</p>
+          <a class="more-link" href="/projects/">All Projects →</a>
+        </Bubble>
+      </header>
+
+      <div class="columns">
+        {projects.map((project, i) => (
+          <ProjectCard
+            title={project.data.title}
+            description={project.data.description}
+            category={project.data.category}
+            image={thumbnail(project.data)}
+            link={`/projects/${project.id}/`}
+            shape={project.data.featured ? featuredShape : shapes[i % shapes.length]}
+          />
+        ))}
+      </div>
+
+    </section>
+
+    <!-- Blog: the lead story, set in columns -->
+    {lead && (
+      <section class="spread flip" id="blog">
+
+        <header>
+          <Bubble class="panel">
+            <p class="eyebrow">Devlog & journal</p>
+            <h2>Latest From the Blog</h2>
+            <p>
+              Development updates, experiments,
+              technical thoughts and creative projects.
+            </p>
+            <a class="more-link" href="/blog/">All Posts →</a>
+          </Bubble>
+        </header>
+
+        <div class="stories">
+          <Bubble class="panel story" href={`/blog/${lead.id}/`} grow={1.04}>
+            <p class="byline">
+              <span>{lead.data.category}</span>
+              <time datetime={lead.data.pubDate.toISOString()}>
+                {formatDate(lead.data.pubDate)}
+              </time>
+            </p>
+            <h3>{lead.data.title}</h3>
+            <div class="copy">
+              {opening.map((paragraph) => <p>{paragraph}</p>)}
+            </div>
+            <p class="more-link">Read Article →</p>
+          </Bubble>
+
+          {otherPosts.slice(0, 2).map((post) => (
+            <Bubble class="panel story" href={`/blog/${post.id}/`} grow={1.06}>
+              <p class="byline">
+                <span>{post.data.category}</span>
+                <time datetime={post.data.pubDate.toISOString()}>
+                  {formatDate(post.data.pubDate)}
+                </time>
+              </p>
+              <h3>{post.data.title}</h3>
+              <p>{post.data.description}</p>
+              <p class="more-link">Read Article →</p>
+            </Bubble>
+          ))}
+        </div>
+
+      </section>
+    )}
+
+    <!-- About -->
+    <section class="spread" id="about">
+
+      <header>
+        <Bubble class="panel">
+          <p class="eyebrow">Beyond the code</p>
+          <h2>A little about me</h2>
+          <p>
+            I enjoy creating things, whether that's
+            games, software, music or something
+            completely different.
+          </p>
+          <p>
+            This website is a place to share my work,
+            document what I'm learning and experiment
+            with new ideas.
+          </p>
+          <a class="more-link" href="/about/">Get to Know Me →</a>
+        </Bubble>
+      </header>
+
+      <div class="life">
+        {experience.map((job) => (
+          <Bubble class="panel job" href="/about/#career" grow={1.1}>
+            <p class="byline"><span>{job.period}</span></p>
+            <h3>{job.role}</h3>
+            <p><strong>{job.company}</strong></p>
+            <p>{job.description}</p>
+          </Bubble>
         ))}
 
-        {Array.from({ length: emptySlots }, () => (
-          <li class="empty" aria-hidden="true"></li>
-        ))}
+        <div class="skills">
+          {skillGroups.map((group) => (
+            <section>
+              <Bubble class="pill heading" as="h3">{group.title}</Bubble>
+              <ul class="cluster">
+                {group.skills.map((skill) => (
+                  <Bubble as="li" class="pill" grow={1.35}>{skill}</Bubble>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </div>
 
-      </ul>
-    </nav>
+    </section>
+
+    <!-- Contact -->
+    <section class="spread flip" id="contact">
+
+      <header>
+        <Bubble class="panel">
+          <h2>Want to get in touch?</h2>
+          <p>
+            Interested in my work, collaborating
+            or just having a chat?
+          </p>
+          <a class="more-link" href="/contact/">Get in Touch →</a>
+        </Bubble>
+      </header>
+
+      <div class="doors cluster">
+        {contactLinks.map((link) => (
+          <Bubble
+            class="round-bubble"
+            href={link.href}
+            grow={1.25}
+            target={link.external ? "_blank" : undefined}
+            rel={link.external ? "noopener noreferrer" : undefined}
+            download={link.download ? "" : undefined}
+          >
+            <span class="icon" aria-hidden="true">{link.icon}</span>
+            <strong>{link.title}</strong>
+          </Bubble>
+        ))}
+      </div>
+
+    </section>
 
   </div>
 </BaseLayout>
 
 <style is:global>
-  /* Lets the grid sit in the middle of the space above the bar */
-  body.menu main {
-    display: flex;
-    flex-direction: column;
-  }
-
   html:has(body.menu) {
-    --bar-height: 104px;
+    --bar-height: 96px;
 
-    /* Keeps focused channels clear of the sticky bar */
-    scroll-padding-bottom: calc(var(--bar-height) + 32px);
+    /* Keeps focused bubbles clear of the sticky bar */
+    scroll-padding: 48px 0 calc(var(--bar-height) + 110px);
   }
 
   @media (max-width: 560px) {
     html:has(body.menu) {
-      --bar-height: 84px;
+      --bar-height: 80px;
     }
   }
 </style>
 
 <style>
-  .home {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: clamp(1rem, 3vh, 2rem);
-    flex: 1;
-
-    /* Twelve 16:10 channels fit the window height; very short windows scroll. */
-    width: min(
-      92%,
-      1280px,
-      max(720px, calc((100svh - var(--bar-height) - 210px) * 2.1))
-    );
+  .paper {
+    --gap: clamp(1rem, 2vw, 1.75rem);
+    width: min(90%, 1360px);
     margin-inline: auto;
-    padding: 1.5rem 0 3rem;
+    padding-bottom: 8rem;
   }
 
-  .intro {
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  h1 {
+    font-size: clamp(2.1rem, 4.6vw, 4.4rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-size: clamp(1.6rem, 2.3vw, 2.3rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-size: 1.35rem;
+  }
+
+  .eyebrow,
+  .byline {
+    color: var(--color-accent);
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  .byline {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.25rem 2rem;
+    gap: 1rem;
   }
 
-  .intro h1 {
-    margin: 0;
-    font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  .byline span {
+    text-transform: capitalize;
   }
 
-  .intro p {
-    margin: 0;
+  .byline time {
     color: var(--color-text-muted);
+    font-weight: 400;
+  }
+
+  .more-link {
+    color: var(--color-accent);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  a.more-link:hover {
+    text-decoration: underline;
+  }
+
+  /* Front page: the lead across two columns, channels beside it */
+
+  .front {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+    align-content: center;
+    min-height: calc(100svh - var(--bar-height));
+    padding: 2rem 0 3.5rem;
+  }
+
+  .front > *,
+  .channels {
+    min-height: min(560px, calc(100svh - var(--bar-height) - 5.5rem));
+  }
+
+  .masthead :global(.case) {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 1.25rem;
+  }
+
+  .nameplate {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 1rem;
+    margin-bottom: auto;
+    padding-bottom: 0.6rem;
+    border-bottom: 4px double var(--color-border);
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  .nameplate strong {
+    font-size: clamp(1.5rem, 2.4vw, 2.2rem);
+    line-height: 1.1;
+  }
+
+  .standfirst {
+    max-width: 46ch;
+    color: var(--color-text-muted);
+    font-size: 1.1rem;
   }
 
   .channels {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(0.75rem, 1.5vw, 1.25rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: var(--gap);
+  }
+
+  .channels .art svg {
+    width: min(46%, 110px);
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .channels .name {
+    text-align: center;
+  }
+
+  /* A spread: its heading keeps one column while the rest scroll past */
+
+  .spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: var(--gap);
+    align-items: start;
+    padding-top: clamp(6rem, 16vh, 11rem);
+  }
+
+  .spread.flip {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  }
+
+  .spread.flip > header {
+    order: 2;
+  }
+
+  .spread > header {
+    position: sticky;
+    top: 2rem;
+    z-index: 1;
+  }
+
+  .spread > header :global(.case) {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .spread > header p:not(.eyebrow) {
+    color: var(--color-text-muted);
+  }
+
+  /* Blog */
+
+  .stories {
+    display: grid;
+    gap: var(--gap);
+  }
+
+  .story :global(.case) {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .story:first-child h3 {
+    font-size: clamp(1.8rem, 3.6vw, 3.2rem);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .copy {
+    columns: 3 15rem;
+    column-gap: 2.2rem;
+    column-rule: 1px solid var(--color-border);
+    padding-top: 1rem;
+    border-top: 3px double var(--color-border);
+    font-size: 0.98rem;
+    hyphens: auto;
+  }
+
+  .copy p + p {
+    text-indent: 1.4em;
+  }
+
+  .copy p:first-child::first-letter {
+    float: left;
+    padding: 0.06em 0.12em 0 0;
+    color: var(--color-accent);
+    font-size: 3.9em;
+    font-weight: 700;
+    line-height: 0.78;
+  }
+
+  /* About */
+
+  .life {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+
+  .job :global(.case) {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+  }
+
+  .skills {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+    padding-top: 1rem;
+  }
+
+  .cluster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem 0.6rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
-  .channels li {
-    aspect-ratio: 16 / 10;
+  .skills h3 {
+    margin-bottom: 1rem;
+    font-size: 1.05rem;
   }
 
-  .channel,
-  .empty {
-    border: var(--tile-border);
-    border-radius: var(--tile-radius);
+  .skills .heading :global(.case) {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
 
-  .empty {
-    background: var(--color-bar);
-  }
+  /* Contact: round bubbles */
 
-  .channel {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    overflow: hidden;
-    background: var(--color-surface);
-    text-decoration: none;
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
-
-  .channel:hover,
-  .channel:focus-visible {
-    border-color: var(--color-highlight);
-    box-shadow: 0 0 0 3px var(--color-highlight);
-  }
-
-  .channel:focus-visible {
-    outline-offset: 5px;
-  }
-
-  .art {
+  .doors {
     display: grid;
-    place-items: center;
-    flex: 1;
-    min-height: 0;
-    background: var(--color-surface-light);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--gap);
   }
 
-  .art img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    object-fit: cover;
+  .round-bubble {
+    --r: 50%;
+    aspect-ratio: 1;
   }
 
-  .art svg {
-    height: 55%;
-    fill: none;
-    stroke: var(--color-accent);
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .text {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    overflow: hidden;
-    margin: 0 0.75rem;
-    color: var(--color-accent);
-    font-size: clamp(0.85rem, 1.3vw, 1.05rem);
-    font-weight: 600;
-    line-height: 1.3;
+  .round-bubble :global(.case) {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.4rem;
+    border-radius: 50%;
     text-align: center;
+    line-height: 1.2;
   }
 
-  .label {
-    padding: 0.35rem 0.75rem;
-    overflow: hidden;
-    font-size: clamp(0.85rem, 1.2vw, 1rem);
-    font-weight: 700;
-    text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .icon {
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
   }
 
-  /* Tablet: three across */
-  @media (max-width: 860px) {
-    .home {
-      width: 92%;
+  .spread .columns {
+    --count: 3;
+  }
+
+  @media (max-width: 1000px) {
+    .spread,
+    .spread.flip {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 5rem;
+    }
+
+    .spread.flip > header {
+      order: 0;
+    }
+
+    .spread > header {
+      position: static;
+    }
+
+    .doors {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 760px) {
+    .front {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 1.25rem;
+    }
+
+    .front > * {
+      min-height: 0;
     }
 
     .channels {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  /* Phone: two across, without the empty slots */
-  @media (max-width: 560px) {
-    .channels {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      min-height: 0;
+      grid-auto-rows: auto;
     }
 
-    .channels li {
+    .channels :global(.card) {
       aspect-ratio: 4 / 3;
     }
 
-    .empty {
-      display: none;
+    .spread .columns {
+      --count: 2;
+    }
+
+    .life,
+    .skills {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .doors {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

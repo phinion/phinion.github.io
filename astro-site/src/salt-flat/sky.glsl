@@ -7,10 +7,12 @@ precision highp sampler3D;
 uniform vec3 uZenith, uMid, uHorizon, uGlow, uAmbient;
 uniform vec3 uSunDir;
 uniform float uAspect;
+uniform float uGround;   // share of the screen below the horizon
 
 const float PI = 3.14159265;
-// Share of the screen below the horizon, and image-plane height of the screen.
-const float GROUND = 0.36;
+// Most sky the cloud buffer can hold above the horizon, as a share of the
+// screen, and image-plane height of the screen.
+const float SKY = 0.7;
 const float LENS = 1.2;
 
 // Horizontal gaze with the horizon shifted down, so the reflection is an exact
