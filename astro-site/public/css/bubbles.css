@@ -49,12 +49,6 @@ html[data-night] {
   animation: none;
 }
 
-/* The bubble that was clicked becomes the page's picture */
-::view-transition-group(opened) {
-  animation-duration: 0.55s;
-  animation-timing-function: cubic-bezier(0.3, 1.25, 0.4, 1);
-}
-
 /* ---- A bubble ---- */
 
 .bubble {
@@ -287,6 +281,114 @@ html:not(.live) :is(a, button).bubble:is(:hover, :focus-visible) {
   }
 }
 
+/* ---- A project opened on top of the page (src/scripts/peek.ts) ---- */
+
+.peek {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+
+  /* The page behind is already out of focus, so the panel only needs a tint */
+  --glass: var(--glass-bar);
+  --frost: none;
+}
+
+/* One scrollbar at a time, without the page behind changing width */
+html:has(.peek[open]) {
+  scrollbar-color: #cfe2f3 #cfe2f3;
+}
+
+html[data-night]:has(.peek[open]) {
+  scrollbar-color: #232c55 #232c55;
+}
+
+.peek {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-accent) transparent;
+}
+
+.peek::backdrop {
+  background: none;
+  backdrop-filter: blur(0) brightness(1);
+  transition: backdrop-filter 0.4s;
+}
+
+.peek.open::backdrop {
+  backdrop-filter: blur(26px) brightness(1.1);
+}
+
+:root[data-night] .peek.open::backdrop {
+  backdrop-filter: blur(26px) brightness(0.6);
+}
+
+.peek .case {
+  transition: none;
+}
+
+/* While the shell is moving, the real panel is only its text */
+.peek .bare,
+.peek .bare > .case {
+  background: none;
+  box-shadow: none;
+}
+
+.peek .bare::before,
+.peek .bare::after {
+  display: none;
+}
+
+.peek .bare {
+  z-index: 1;
+}
+
+.peek-shell,
+.peek-picture {
+  position: absolute;
+  pointer-events: none;
+}
+
+.peek-picture {
+  z-index: 2;
+  aspect-ratio: auto;
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+.peek-picture .art {
+  width: 100%;
+  height: 100%;
+}
+
+.peek-close {
+  position: fixed;
+  top: 1rem;
+  right: 1.5rem;
+  z-index: 3;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--glass-bar);
+  color: var(--color-text);
+  font: 700 1.6rem/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.peek-close:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
 /* ---- Newspaper columns ---- */
 
 .columns {
@@ -336,7 +438,7 @@ html:not(.live) :is(a, button).bubble:is(:hover, :focus-visible) {
   @supports (animation-timeline: view()) {
     /* Each bubble is blown up as it comes into view. No fade: an element that
        is part transparent cannot blur what is behind it. */
-    .columns > .bubble,
+    .columns .card.bubble,
     .cluster > .bubble {
       animation: inflate linear both;
       animation-timeline: view();

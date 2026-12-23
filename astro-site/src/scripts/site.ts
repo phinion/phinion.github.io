@@ -1,6 +1,7 @@
 // Runs once per visit. Page changes keep the scene and swap what is in front of it.
 import { startBackground } from '../salt-flat/background';
 import { startBubbles } from './bubbles';
+import { startPeek } from './peek';
 
 const root = document.documentElement;
 const saved = () => localStorage.getItem('motion') === 'paused';
@@ -21,13 +22,24 @@ document.addEventListener('click', (event) => {
 document.addEventListener('astro:after-swap', showMotion);
 showMotion();
 
-// The clicked bubble carries over into the next page's picture.
-document.addEventListener('astro:before-preparation', (event) => {
-  const from = (event as Event & { sourceElement?: Element }).sourceElement;
-  const bubble = from?.closest<HTMLElement>('.card.bubble');
-  if (bubble) bubble.style.viewTransitionName = 'opened';
+// Hides the "Scroll" hint once it has been taken.
+const showScrolled = () => root.classList.toggle('scrolled', scrollY > 40);
+addEventListener('scroll', showScrolled, { passive: true });
+document.addEventListener('astro:page-load', showScrolled);
+
+// Playable demos load only when asked for.
+document.addEventListener('click', (event) => {
+  const container = (event.target as Element).closest('.play-button')?.closest<HTMLElement>('.game-container');
+  if (!container?.dataset.embedUrl) return;
+  const frame = document.createElement('iframe');
+  frame.src = container.dataset.embedUrl;
+  frame.title = 'Playable game hosted on itch.io';
+  frame.allowFullscreen = true;
+  frame.allow = 'fullscreen; gamepad';
+  container.replaceChildren(frame);
 });
 
+startPeek();
 startBubbles();
 const canvas = document.querySelector<HTMLCanvasElement>('.sky');
 if (canvas) startBackground(canvas);

@@ -1,4 +1,4 @@
-// Career, skills and contact details, shared by the home, about and contact pages.
+// Career, skills and contact details, shared by the home and contact pages.
 
 export const experience = [
   {
@@ -78,6 +78,19 @@ export const skillGroups = [
       "TeamCity", "CI/CD", "AWS",
       "Azure", "Docker"
     ]
+  }
+];
+
+export const education = [
+  {
+    period: "2017 – 2020",
+    title: "Games Software Engineering",
+    place: "Bournemouth University"
+  },
+  {
+    period: "September 2026",
+    title: "AWS Certified Developer – Associate",
+    place: "Amazon Web Services"
   }
 ];
 

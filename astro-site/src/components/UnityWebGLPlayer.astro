@@ -30,32 +30,6 @@ const {
   </p>
 </section>
 
-<script>
-  document.querySelectorAll<HTMLElement>(
-    ".game-container"
-  ).forEach((container) => {
-    const button =
-      container.querySelector<HTMLButtonElement>(
-        ".play-button"
-      );
-
-    button?.addEventListener("click", () => {
-      const url = container.dataset.embedUrl;
-      if (!url) return;
-
-      const iframe = document.createElement("iframe");
-
-      iframe.src = url;
-      iframe.title = "Playable game hosted on itch.io";
-      iframe.allowFullscreen = true;
-      iframe.setAttribute("allow", "fullscreen; gamepad");
-      iframe.setAttribute("loading", "lazy");
-
-      container.replaceChildren(iframe);
-    });
-  });
-</script>
-
 <style>
   .webgl-player {
     margin: 4rem 0;

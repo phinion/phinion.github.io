@@ -45,6 +45,10 @@ const specks = [
 
     <link rel="stylesheet" href="/css/style.css" />
     <link rel="stylesheet" href="/css/bubbles.css" />
+    <!-- Before the router's own listener, so peek.ts can close a project without a page change -->
+    <script is:inline>
+      addEventListener("popstate", (event) => window.peekPopstate?.(event));
+    </script>
     <ClientRouter />
   </head>
 

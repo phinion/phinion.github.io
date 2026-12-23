@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Bubble from "../components/Bubble.astro";
 import ProjectCard from "../components/ProjectCard.astro";
-import { contactLinks, experience, skillGroups } from "../data/profile";
+import { contactLinks, education, experience, interests, skillGroups } from "../data/profile";
 import { thumbnail } from "../data/thumbnail";
 import { getCollection } from "astro:content";
 
@@ -18,14 +18,14 @@ const posts = (
 ).sort(
   (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
 );
-const [lead, ...otherPosts] = posts;
+const lead = posts[0];
 
-// The opening of the newest post, as plain paragraphs for the front page.
+// The opening of the newest post, as plain paragraphs.
 const opening = (lead?.body ?? "")
   .split(/\r?\n\s*\r?\n/)
   .map((block) => block.trim())
   .filter((block) => /^[A-Za-z"'“]/.test(block))
-  .slice(0, 5)
+  .slice(0, 3)
   .map((block) =>
     block.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "")
   );
@@ -42,14 +42,27 @@ function formatDate(date: Date): string {
 const featuredShape = 0.82;
 const shapes = [1.12, 0.92, 1.28, 1];
 
-// The front page channels. Icons are 24x24 path data.
+const filters = [
+  {
+    key: "category",
+    title: "Experience",
+    options: [["all", "All"], ["professional", "Professional"], ["personal", "Personal"], ["university", "University"]]
+  },
+  {
+    key: "type",
+    title: "Project type",
+    options: [["all", "All"], ["game", "Games"], ["software", "Software"], ["other", "Other"]]
+  }
+];
+
+// The front page channels. Projects and About are further down this page. Icons are 24x24 path data.
 const channels = [
   {
     label: "Projects",
-    href: "/projects/",
+    href: "#projects",
     icon: "M7 7h10q5 0 5 8 0 4-3 3l-4-4H9l-4 4q-3 1-3-3 0-8 5-8ZM6 10.5h4M8 8.5v4M16 10.5h.1"
   },
-  { label: "About", href: "/about/", image: "/img/me-square.jpg" },
+  { label: "About", href: "#about", image: "/img/me-square.jpg" },
   {
     label: "Blog",
     href: "/blog/",
@@ -74,19 +87,19 @@ const channels = [
     <!-- Front page -->
     <section class="front">
 
-      <Bubble class="panel masthead">
+      <div class="masthead">
         <p class="nameplate">
           <strong>Phinion</strong>
           <span>Games Software Engineer</span>
         </p>
-        <h1>Hey, I'm Yash. I make games & cool stuff.</h1>
+        <h1>Hey, I'm Yash. I make cool games and cool stuff.</h1>
         <p class="standfirst">
           I'm a game developer and software engineer
           who loves building interactive experiences,
           solving interesting problems and experimenting
           with creative ideas.
         </p>
-      </Bubble>
+      </div>
 
       <nav class="channels" aria-label="Main menu">
         {channels.map((channel) => (
@@ -105,6 +118,13 @@ const channels = [
         ))}
       </nav>
 
+      <a class="scroll-cue" href="#projects">
+        Scroll
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M5 8l7 7 7-7" />
+        </svg>
+      </a>
+
     </section>
 
     <!-- Projects -->
@@ -115,73 +135,35 @@ const channels = [
           <p class="eyebrow">My work</p>
           <h2>Projects</h2>
           <p>Some of the games and projects I've worked on.</p>
-          <a class="more-link" href="/projects/">All Projects →</a>
+          {filters.map((filter) => (
+            <div class="filter" role="group" aria-label={filter.title}>
+              {filter.options.map(([value, label]) => (
+                <button type="button" data-filter={filter.key} data-value={value} aria-pressed={value === "all" ? "true" : "false"}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          ))}
+          <p id="project-count" aria-live="polite">{projects.length} projects</p>
         </Bubble>
       </header>
 
       <div class="columns">
         {projects.map((project, i) => (
-          <ProjectCard
-            title={project.data.title}
-            description={project.data.description}
-            category={project.data.category}
-            image={thumbnail(project.data)}
-            link={`/projects/${project.id}/`}
-            shape={project.data.featured ? featuredShape : shapes[i % shapes.length]}
-          />
+          <div class="project" data-category={project.data.category} data-type={project.data.type}>
+            <ProjectCard
+              title={project.data.title}
+              description={project.data.description}
+              category={project.data.category}
+              image={thumbnail(project.data)}
+              link={`/projects/${project.id}/`}
+              shape={project.data.featured ? featuredShape : shapes[i % shapes.length]}
+            />
+          </div>
         ))}
       </div>
 
     </section>
-
-    <!-- Blog: the lead story, set in columns -->
-    {lead && (
-      <section class="spread flip" id="blog">
-
-        <header>
-          <Bubble class="panel">
-            <p class="eyebrow">Devlog & journal</p>
-            <h2>Latest From the Blog</h2>
-            <p>
-              Development updates, experiments,
-              technical thoughts and creative projects.
-            </p>
-            <a class="more-link" href="/blog/">All Posts →</a>
-          </Bubble>
-        </header>
-
-        <div class="stories">
-          <Bubble class="panel story" href={`/blog/${lead.id}/`} grow={1.04}>
-            <p class="byline">
-              <span>{lead.data.category}</span>
-              <time datetime={lead.data.pubDate.toISOString()}>
-                {formatDate(lead.data.pubDate)}
-              </time>
-            </p>
-            <h3>{lead.data.title}</h3>
-            <div class="copy">
-              {opening.map((paragraph) => <p>{paragraph}</p>)}
-            </div>
-            <p class="more-link">Read Article →</p>
-          </Bubble>
-
-          {otherPosts.slice(0, 2).map((post) => (
-            <Bubble class="panel story" href={`/blog/${post.id}/`} grow={1.06}>
-              <p class="byline">
-                <span>{post.data.category}</span>
-                <time datetime={post.data.pubDate.toISOString()}>
-                  {formatDate(post.data.pubDate)}
-                </time>
-              </p>
-              <h3>{post.data.title}</h3>
-              <p>{post.data.description}</p>
-              <p class="more-link">Read Article →</p>
-            </Bubble>
-          ))}
-        </div>
-
-      </section>
-    )}
 
     <!-- About -->
     <section class="spread" id="about">
@@ -191,26 +173,39 @@ const channels = [
           <p class="eyebrow">Beyond the code</p>
           <h2>A little about me</h2>
           <p>
-            I enjoy creating things, whether that's
-            games, software, music or something
-            completely different.
+            I'm a Games Software Engineer with nearly
+            six years of professional experience.
           </p>
           <p>
-            This website is a place to share my work,
-            document what I'm learning and experiment
-            with new ideas.
+            I specialise in Unity, C# and cross-platform
+            development, and I enjoy building gameplay
+            systems, solving technical problems and
+            exploring new technologies.
           </p>
-          <a class="more-link" href="/about/">Get to Know Me →</a>
+          <p>
+            Outside programming, I'm passionate about
+            creative experiences, particularly music,
+            dance and games.
+          </p>
         </Bubble>
       </header>
 
       <div class="life">
         {experience.map((job) => (
-          <Bubble class="panel job" href="/about/#career" grow={1.1}>
+          <Bubble class="panel job" as="article" grow={1.05}>
             <p class="byline"><span>{job.period}</span></p>
             <h3>{job.role}</h3>
-            <p><strong>{job.company}</strong></p>
+            <p><strong>{job.company}</strong> · {job.location}</p>
             <p>{job.description}</p>
+            <details>
+              <summary>What I did there</summary>
+              <ul>
+                {job.responsibilities.map((item) => <li>{item}</li>)}
+              </ul>
+              <p class="tags">
+                {job.technologies.map((technology) => <span>{technology}</span>)}
+              </p>
+            </details>
           </Bubble>
         ))}
 
@@ -226,6 +221,57 @@ const channels = [
             </section>
           ))}
         </div>
+
+        {education.map((item) => (
+          <Bubble class="panel job" as="article" grow={1.08}>
+            <p class="byline"><span>{item.period}</span></p>
+            <h3>{item.title}</h3>
+            <p>{item.place}</p>
+          </Bubble>
+        ))}
+
+        <Bubble class="panel job">
+          <h3>More Than a Programmer</h3>
+          <p>
+            I love exploring different creative outlets,
+            learning new things and finding inspiration
+            outside game development.
+          </p>
+        </Bubble>
+
+        <ul class="cluster interests">
+          {interests.map((interest) => (
+            <Bubble as="li" class="pill" grow={1.35}>{interest}</Bubble>
+          ))}
+        </ul>
+
+        <!-- A taste of the blog, which has its own page -->
+        {lead && (
+          <div class="blog" id="blog">
+            <Bubble class="panel story" href={`/blog/${lead.id}/`} grow={1.05}>
+              <p class="byline">
+                <span>Latest from the blog</span>
+                <time datetime={lead.data.pubDate.toISOString()}>
+                  {formatDate(lead.data.pubDate)}
+                </time>
+              </p>
+              <h3>{lead.data.title}</h3>
+              <div class="copy">
+                {opening.map((paragraph) => <p>{paragraph}</p>)}
+              </div>
+              <p class="more-link">Read Article →</p>
+            </Bubble>
+
+            <Bubble class="panel all-posts" href="/blog/" grow={1.12}>
+              <h3>Devlog & journal</h3>
+              <p>
+                Development updates, experiments,
+                technical thoughts and creative projects.
+              </p>
+              <p class="more-link">All Posts →</p>
+            </Bubble>
+          </div>
+        )}
       </div>
 
     </section>
@@ -264,6 +310,43 @@ const channels = [
 
   </div>
 </BaseLayout>
+
+<script>
+  function setUp() {
+    const section = document.querySelector<HTMLElement>("#projects");
+    if (!section) return;
+
+    const buttons = section.querySelectorAll<HTMLButtonElement>("[data-filter]");
+    const items = section.querySelectorAll<HTMLElement>(".project");
+    const count = section.querySelector("#project-count")!;
+    const chosen: Record<string, string> = { category: "all", type: "all" };
+
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        const key = button.dataset.filter!;
+        chosen[key] = button.dataset.value!;
+        for (const other of buttons) {
+          if (other.dataset.filter === key) other.setAttribute("aria-pressed", String(other === button));
+        }
+
+        let shown = 0;
+        for (const item of items) {
+          item.hidden = Object.entries(chosen).some(([k, value]) => value !== "all" && item.dataset[k] !== value);
+          if (!item.hidden) shown++;
+        }
+        count.textContent = shown === 0
+          ? "No projects match these filters."
+          : `${shown} project${shown === 1 ? "" : "s"}`;
+
+        // A shorter list would otherwise leave the visitor in the next section.
+        if (section.getBoundingClientRect().top < 0) section.scrollIntoView();
+      });
+    }
+  }
+
+  // Also runs when the visitor arrives from another page of the site.
+  document.addEventListener("astro:page-load", setUp);
+</script>
 
 <style is:global>
   html:has(body.menu) {
@@ -361,7 +444,11 @@ const channels = [
     min-height: min(560px, calc(100svh - var(--bar-height) - 5.5rem));
   }
 
-  .masthead :global(.case) {
+  /* Set straight on the sky. The glow lifts it off passing clouds. */
+  .masthead {
+    padding: 1rem clamp(0.5rem, 2vw, 2rem) 1rem 0;
+    text-shadow: 0 0 14px rgb(255 255 255 / 0.65), 0 0 40px rgb(255 255 255 / 0.5);
+
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -377,7 +464,7 @@ const channels = [
     margin-bottom: auto;
     padding-bottom: 0.6rem;
     border-bottom: 4px double var(--color-rule);
-    color: var(--color-accent);
+    color: var(--color-text);
     font-weight: 700;
   }
 
@@ -388,8 +475,8 @@ const channels = [
 
   .standfirst {
     max-width: 46ch;
-    color: var(--color-text-muted);
-    font-size: 1.1rem;
+    font-size: 1.15rem;
+    font-weight: 600;
   }
 
   .channels {
@@ -397,6 +484,59 @@ const channels = [
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: minmax(0, 1fr);
     gap: var(--gap);
+  }
+
+  /* Floats above the bar on the first screen, and goes once scrolling starts */
+  .front .scroll-cue {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--bar-height) + 0.9rem);
+    z-index: 6;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 1.1rem 0.5rem 1.3rem;
+    border: 2px solid rgb(255 255 255 / 0.85);
+    border-radius: 999px;
+    background: var(--glass-bar);
+    backdrop-filter: var(--frost);
+    box-shadow: 0 10px 24px -10px rgb(8 34 60 / 0.6);
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: none;
+    translate: -50% 0;
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+
+  .scroll-cue svg {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: bob 1.5s ease-in-out infinite;
+  }
+
+  :global(.scrolled) .scroll-cue {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  :global([data-motion="paused"]) .scroll-cue svg {
+    animation-play-state: paused;
+  }
+
+  @keyframes bob {
+    50% {
+      translate: 0 5px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-cue svg {
+      animation: none;
+    }
   }
 
   .channels .art svg {
@@ -445,27 +585,63 @@ const channels = [
     color: var(--color-text-muted);
   }
 
-  /* Blog */
+  /* Projects */
 
-  .stories {
-    display: grid;
-    gap: var(--gap);
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
   }
 
-  .story :global(.case) {
+  .filter button {
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+
+  .filter button:hover {
+    background: var(--color-surface-light);
+  }
+
+  .filter button[aria-pressed="true"] {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .project[hidden] {
+    display: none;
+  }
+
+  /* Blog: attached to About */
+
+  .blog {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+    gap: var(--gap);
+    align-items: center;
+    padding-top: 1rem;
+  }
+
+  .story :global(.case),
+  .all-posts :global(.case) {
     display: grid;
     gap: 0.9rem;
   }
 
-  .story:first-child h3 {
-    font-size: clamp(1.8rem, 3.6vw, 3.2rem);
-    line-height: 1.06;
-    letter-spacing: -0.015em;
+  .story h3 {
+    font-size: clamp(1.5rem, 2.2vw, 2.1rem);
+    line-height: 1.1;
     text-wrap: balance;
   }
 
   .copy {
-    columns: 3 15rem;
+    columns: 2 15rem;
     column-gap: 2.2rem;
     column-rule: 1px solid var(--color-rule);
     padding-top: 1rem;
@@ -491,6 +667,7 @@ const channels = [
 
   .life {
     display: grid;
+    align-items: start;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--gap);
   }
@@ -501,12 +678,43 @@ const channels = [
     gap: 0.6rem;
   }
 
+  summary {
+    width: fit-content;
+    color: var(--color-accent);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .job ul {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0.8rem 0;
+    padding-left: 1.2rem;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .tags span {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--color-surface-light);
+    font-size: 0.85rem;
+  }
+
+  .interests {
+    align-content: center;
+  }
+
   .skills {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--gap);
-    padding-top: 1rem;
+    padding-block: 1rem;
   }
 
   .cluster {
@@ -531,13 +739,15 @@ const channels = [
   /* Contact: round bubbles */
 
   .doors {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-self: center;
+    justify-content: space-evenly;
     gap: var(--gap);
   }
 
   .round-bubble {
     --r: 50%;
+    --rim: 6px;
+    width: clamp(124px, 11vw, 152px);
     aspect-ratio: 1;
   }
 
@@ -552,7 +762,7 @@ const channels = [
   }
 
   .icon {
-    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-size: 1.9rem;
   }
 
   .spread .columns {
@@ -572,10 +782,6 @@ const channels = [
 
     .spread > header {
       position: static;
-    }
-
-    .doors {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 
@@ -603,12 +809,15 @@ const channels = [
     }
 
     .life,
-    .skills {
+    .skills,
+    .blog {
       grid-template-columns: minmax(0, 1fr);
     }
 
+    /* Two by two */
     .doors {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 320px;
+      margin-inline: auto;
     }
   }
 </style>
