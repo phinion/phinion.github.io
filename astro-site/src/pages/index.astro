@@ -99,7 +99,7 @@ const channels = [
 
       <nav class="channels" aria-label="Main menu">
         {channels.map((channel) => (
-          <Bubble class="card" href={channel.href} grow={1.2} style="--shape:auto">
+          <Bubble class="card" href={channel.href} grow={1.1} style="--shape:auto">
             <span class="art">
               {channel.image ? (
                 <img src={channel.image} alt="" />
@@ -340,6 +340,7 @@ const channels = [
 <style is:global>
   html:has(body.menu) {
     --bar-height: 96px;
+    --fade: 64px; /* how far the bar's glass reaches above it */
 
     /* Keeps focused bubbles clear of the sticky bar */
     scroll-padding: 48px 0 calc(var(--bar-height) + 110px);
@@ -424,14 +425,12 @@ const channels = [
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--gap);
     align-content: center;
-    min-height: calc(100svh - var(--bar-height));
-    padding: 2rem 0 3.5rem;
+    align-items: center;
+    /* Stops short of the bar's fade, with room for a tile to swell */
+    min-height: calc(100svh - var(--bar-height) - var(--fade));
+    padding: 2rem 0;
   }
 
-  .front > *,
-  .channels {
-    min-height: min(560px, calc(100svh - var(--bar-height) - 5.5rem));
-  }
 
   /* Set straight on the sky. The glow lifts it off passing clouds. */
   .masthead {
@@ -451,10 +450,37 @@ const channels = [
   }
 
   .channels {
+    /* A square block, as tall as the space above the fade allows */
+    --block: clamp(340px, calc(100svh - var(--bar-height) - var(--fade) - 5rem), 580px);
+    width: min(100%, var(--block));
+    aspect-ratio: 1;
+    justify-self: end;
+
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: minmax(0, 1fr);
     gap: var(--gap);
+  }
+
+  /* Clear at the top, so the sky comes right into the tile */
+  .channels :global(.case) {
+    isolation: isolate;
+    background: none;
+    backdrop-filter: none;
+  }
+
+  .channels :global(.case)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(var(--glass-clear), var(--glass-dense) 85%);
+    backdrop-filter: var(--frost);
+    mask: linear-gradient(rgb(0 0 0 / 0.1), #000 80%);
+  }
+
+  .channels .art {
+    background: none;
   }
 
   .channels .art svg {
@@ -689,7 +715,8 @@ const channels = [
 
   @media (max-width: 1000px) {
     .channels {
-      min-height: 0;
+      width: 100%;
+      aspect-ratio: auto;
       grid-auto-rows: auto;
       align-content: center;
     }

@@ -6,6 +6,19 @@
   initial-value: 0deg;
 }
 
+/* Registered so that the glass can fade between its day and night colours */
+@property --glass-clear {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --glass-dense {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
 :root {
   /* A spring that overshoots once and settles */
   --spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
@@ -81,10 +94,10 @@ html[data-night] {
   overflow: hidden;
   border-radius: calc(var(--r) - var(--rim));
 
-  /* Frosted: the sky shows through, blurred */
-  background: var(--glass);
+  /* Frosted: the sky shows through, blurred, and the glass thickens downward */
+  background: linear-gradient(170deg, var(--glass-clear), var(--glass-dense));
   backdrop-filter: var(--frost);
-  transition: background-color 0.6s, color 0.6s;
+  transition: --glass-clear 0.6s, --glass-dense 0.6s, color 0.6s;
 }
 
 /* Soap film: a thin ring of colour that turns as the light moves */
@@ -299,7 +312,8 @@ html:not(.live) :is(a, button).bubble:is(:hover, :focus-visible) {
   overscroll-behavior: contain;
 
   /* The page behind is already out of focus, so the panel only needs a tint */
-  --glass: var(--glass-bar);
+  --glass-clear: var(--glass-bar);
+  --glass-dense: var(--glass-bar);
   --frost: none;
 }
 

@@ -17,7 +17,8 @@
   --color-rule: rgb(24 33 39 / 0.35);
 
   /* Behind all text: a thin tint, and the blur that frosts it */
-  --glass: rgb(255 255 255 / 0.24);
+  --glass-clear: rgb(255 255 255 / 0.18); /* top of a box */
+  --glass-dense: rgb(255 255 255 / 0.5); /* bottom of a box */
   --glass-bar: rgb(255 255 255 / 0.55); /* denser: pictures pass behind the bars */
   --frost: blur(16px) saturate(1.5) brightness(1.15);
 
@@ -41,7 +42,8 @@
   --color-border: rgb(255 255 255 / 0.4);
   --color-rule: rgb(255 255 255 / 0.4);
 
-  --glass: rgb(12 18 44 / 0.42);
+  --glass-clear: rgb(12 18 44 / 0.36);
+  --glass-dense: rgb(12 18 44 / 0.66);
   --glass-bar: rgb(12 18 44 / 0.55);
   --frost: blur(16px) saturate(1.4) brightness(0.66);
 }

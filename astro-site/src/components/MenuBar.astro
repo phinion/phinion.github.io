@@ -86,7 +86,7 @@ import MotionToggle from "./MotionToggle.astro";
   .menu-bar::after {
     content: "";
     position: absolute;
-    inset: -64px 0 0;
+    inset: calc(-1 * var(--fade)) 0 0;
     z-index: -1;
     pointer-events: none;
   }
@@ -107,7 +107,8 @@ import MotionToggle from "./MotionToggle.astro";
   /* Floats above the bar on the first screen, and goes once scrolling starts */
   .scroll-cue {
     position: absolute;
-    left: 50%;
+    /* On the intro's side, clear of the tiles */
+    left: 27.5%;
     bottom: calc(100% + 0.9rem);
     display: flex;
     align-items: center;
@@ -214,6 +215,20 @@ import MotionToggle from "./MotionToggle.astro";
 
   .date {
     font-size: 1rem;
+  }
+
+  /* The intro is above the tiles here, so the space under them is free */
+  @media (max-width: 760px) {
+    .scroll-cue {
+      left: 50%;
+    }
+  }
+
+  /* Too short for the hint, and the cut-off tiles already say there is more */
+  @media (max-width: 760px) and (max-height: 640px) {
+    .scroll-cue {
+      display: none;
+    }
   }
 
   @media (max-width: 560px) {
