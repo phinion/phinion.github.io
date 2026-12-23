@@ -5,6 +5,13 @@ import MotionToggle from "./MotionToggle.astro";
 ---
 
 <footer class="menu-bar">
+  <a class="scroll-cue" href="#projects">
+    Scroll
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M5 8l7 7 7-7" />
+    </svg>
+  </a>
+
   <a class="round" href="/files/Yash-Vishwanath-CV.pdf" download aria-label="Download CV">
     CV
   </a>
@@ -71,11 +78,81 @@ import MotionToggle from "./MotionToggle.astro";
 
     height: var(--bar-height);
     padding: 0 max(1.25rem, 4vw);
+  }
 
+  /* A sheet of glass with no top edge: clear where the page slides under it,
+     frosted by the time it reaches the clock. The blur builds in two steps. */
+  .menu-bar::before,
+  .menu-bar::after {
+    content: "";
+    position: absolute;
+    inset: -64px 0 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .menu-bar::before {
+    backdrop-filter: blur(5px);
+    mask: linear-gradient(transparent, #000 45%);
+  }
+
+  .menu-bar::after {
+    background:
+      linear-gradient(transparent, var(--glass-bar) 50%, var(--glass-bar)),
+      linear-gradient(transparent 40%, var(--glass-bar));
+    backdrop-filter: var(--frost);
+    mask: linear-gradient(transparent 12%, #000 62%);
+  }
+
+  /* Floats above the bar on the first screen, and goes once scrolling starts */
+  .scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 0.9rem);
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 1.1rem 0.5rem 1.3rem;
+    border: 2px solid rgb(255 255 255 / 0.85);
+    border-radius: 999px;
     background: var(--glass-bar);
     backdrop-filter: var(--frost);
-    box-shadow: inset 0 2px 0 var(--color-highlight), 0 -14px 34px -18px rgb(8 34 60 / 0.5);
-    view-transition-name: bar;
+    box-shadow: 0 10px 24px -10px rgb(8 34 60 / 0.6);
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: none;
+    translate: -50% 0;
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+
+  .scroll-cue svg {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: bob 1.5s ease-in-out infinite;
+  }
+
+  :global(.scrolled) .scroll-cue {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  :global([data-motion="paused"]) .scroll-cue svg {
+    animation-play-state: paused;
+  }
+
+  @keyframes bob {
+    50% {
+      translate: 0 5px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-cue svg {
+      animation: none;
+    }
   }
 
   .round {
@@ -126,7 +203,7 @@ import MotionToggle from "./MotionToggle.astro";
     display: grid;
     justify-items: center;
     line-height: 1.2;
-    color: var(--color-text-muted);
+    color: var(--color-text);
   }
 
   .time {
