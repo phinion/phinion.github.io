@@ -1,0 +1,148 @@
+---
+// A standalone scene. It deliberately skips BaseLayout and links to nothing.
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c1836" />
+    <meta name="description" content="An endless mirror-smooth salt flat beneath a slowly turning sky." />
+    <title>Salt flat</title>
+  </head>
+  <body>
+    <canvas id="scene" role="img" aria-label="Clouds drifting over a salt flat that mirrors the whole sky"></canvas>
+
+    <div id="dev" role="group" aria-label="Developer time control">
+      <button type="button" aria-label="Pause" title="Play or pause (Space)">
+        <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+          <path class="pause" d="M2.5 1.5h2.4v9H2.5zM7.1 1.5h2.4v9H7.1z" />
+          <path class="play" d="M3 1.2 10.4 6 3 10.8z" />
+        </svg>
+      </button>
+      <input type="range" min="0" max="1440" step="1" aria-label="Time of day" title="Scrub the day (H hides this panel)" />
+      <output></output>
+    </div>
+
+    <script>
+      import '../salt-flat/main';
+    </script>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #0c1836;
+  }
+
+  #scene {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Without WebGL 2: a still dusk, mirrored at the same horizon. */
+  :global(.unsupported) {
+    background: linear-gradient(#34437f, #a8658c 40%, #ff8f50 64%, #a8658c 82%, #5b508a) fixed;
+  }
+  :global(.unsupported) #scene,
+  :global(.unsupported) #dev {
+    display: none;
+  }
+
+  #dev {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px 6px 6px;
+    border-radius: 6px;
+    background: rgb(10 16 32 / 0.62);
+    color: #fff;
+    font: 12px/1 ui-monospace, Consolas, Menlo, monospace;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+  }
+  #dev[hidden] {
+    display: none;
+  }
+  #dev:hover,
+  #dev:focus-within {
+    opacity: 1;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  button:hover {
+    background: rgb(255 255 255 / 0.14);
+  }
+  svg {
+    fill: currentColor;
+  }
+  button[data-playing='true'] .play,
+  button[data-playing='false'] .pause {
+    display: none;
+  }
+
+  input {
+    appearance: none;
+    width: 200px;
+    height: 28px;
+    margin: 0;
+    background: var(--day) center / 100% 6px no-repeat;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: 6px;
+    height: 18px;
+    border-radius: 2px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(10 16 32 / 0.7);
+  }
+  input::-moz-range-thumb {
+    width: 6px;
+    height: 18px;
+    border: 0;
+    border-radius: 2px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(10 16 32 / 0.7);
+  }
+  :focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  output {
+    width: 15ch;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    #dev {
+      left: max(16px, env(safe-area-inset-left));
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+</style>
